@@ -2,6 +2,7 @@ using localmarket_preordersystem.Application.Common.Exceptions;
 using localmarket_preordersystem.Application.Markets.Layout;
 using localmarket_preordersystem.Application.Producers.AssignStall;
 using localmarket_preordersystem.Application.Producers.UpdateMyProducer;
+using localmarket_preordersystem.Application.Orders;
 using localmarket_preordersystem.Domain.Entity;
 using localmarket_preordersystem.Domain.Exceptions;
 using localmarket_preordersystem.Domain.ValueObject;
@@ -165,7 +166,11 @@ public class OrderPickupLocationTests
     [Fact]
     public void Unassigned_stall_is_null_not_zero()
     {
-        var (order, _, _) = TestData.PendingOrder();
-        Assert.Null(localmarket_preordersystem.Application.Orders.OrderDto.From(order).StallNumber);
+        var producer = TestData.ApprovedProducer();
+        producer.AssignStall(0);
+        var product = TestData.ProductWithStock(producer);
+        var order = Order.Place(TestData.Customer(), TestData.Slot(producer), [(product, 1m)], TestData.Now);
+
+        Assert.Null(OrderDto.From(order).StallNumber);
     }
 }
