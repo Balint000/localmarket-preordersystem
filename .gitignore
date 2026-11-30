@@ -53,3 +53,5 @@ Thumbs.db
 # Node (if we want to add a npm frontend later)
 node_modules/
 npm-debug.log*
+
+[Dd]ocs/
