@@ -34,17 +34,29 @@ namespace localmarket_preordersystem.Application.Products.SetWeeklyStock
                 throw new ForbiddenAccessException("Csak a saját terméked kínálatát módosíthatod.");
 
             var existing = product.GetStockForWeek(command.WeekDate);
-            var before = existing is null ? null : ProductStockDto.From(existing);
+            var before = existing is null ? null : StockSnapshot(existing);
 
             if (existing is null)
                 product.AddWeeklyStock(command.WeekDate, command.Quantity, command.Unit, command.UnitPrice);
             else
                 product.UpdateWeeklyStock(command.WeekDate, command.Quantity, command.Unit, command.UnitPrice);
 
-            var after = ProductStockDto.From(product.GetStockForWeek(command.WeekDate)!);
-            await audit.RecordAsync(currentUser, existing is null ? "WeeklyStockCreated" : "WeeklyStockUpdated", "Product", product.Id, before, after, ct);
+            var stock = product.GetStockForWeek(command.WeekDate)!;
+            var week = DateOnly.FromDateTime(stock.WeekStartDate);
+            if (before is null)
+                await audit.RecordAsync(currentUser, "WeeklyStockCreated", "Product", product.Id, null,
+                    new { Week = week, stock.Quantity, Unit = stock.Unit.ToString(), stock.UnitPrice }, ct);
+            else
+            {
+                var diff = AuditChanges.Between(before, StockSnapshot(stock));
+                if (diff.HasChanges) // a hét csak kísérő adat; változás nélküli mentés nem kerül a naplóba
+                    await audit.RecordChangesAsync(currentUser, "WeeklyStockUpdated", "Product", product.Id, diff.Note("Week", week), ct);
+            }
             await uow.SaveChangesAsync(ct);
             return ProductDto.From(product, today);
         }
+
+        // a foglalt/elérhető mennyiség származtatott érték, nem az árus módosítása — ezért nem része a különbségnek
+        private static object StockSnapshot(ProductStock s) => new { s.Quantity, Unit = s.Unit.ToString(), s.UnitPrice };
     }
 }

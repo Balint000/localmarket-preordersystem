@@ -47,7 +47,18 @@ namespace localmarket_preordersystem.Application.Orders
                 order.PickupSlot.Release();
         }
 
-        public static Task AuditStatusAsync(IAuditLogRepository audit, ICurrentUserService user, string action, Order order, OrderStatus before, CancellationToken ct)
-            => audit.RecordAsync(user, action, "Order", order.Id, new { Status = before }, new { Status = order.Status, order.DisputeNote, order.RejectionReason }, ct);
+        /// <summary>
+        /// Státuszváltás naplózása. Részleges teljesítésnél a tételek és a végösszeg előző állapota is megadható,
+        /// így a naplóban látszik, miből mennyit vállalt az árus. Az indoklás / vitatási megjegyzés kísérő adat.
+        /// </summary>
+        public static async Task AuditStatusAsync(IAuditLogRepository audit, ICurrentUserService user, string action, Order order, OrderStatus before, CancellationToken ct,
+            IReadOnlyList<string>? itemsBefore = null, decimal? totalBefore = null)
+        {
+            var changes = new AuditChanges().Field("Status", before, order.Status);
+            if (itemsBefore is not null) changes.Field("Items", itemsBefore, OrderAudit.Items(order));
+            if (totalBefore is not null) changes.Field("TotalAmount", totalBefore, order.TotalAmount);
+            changes.Note("RejectionReason", order.RejectionReason).Note("DisputeNote", order.DisputeNote);
+            await audit.RecordChangesAsync(user, action, "Order", order.Id, changes, ct);
+        }
     }
 }

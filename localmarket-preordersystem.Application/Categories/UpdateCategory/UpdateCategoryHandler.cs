@@ -23,7 +23,8 @@ namespace localmarket_preordersystem.Application.Categories.UpdateCategory
             category.Update(command.Name, command.Description ?? string.Empty);
             var after = CategoryDto.From(category);
 
-            await audit.RecordAsync(currentUser, "CategoryUpdated", "Category", category.Id, before, after, ct);
+            await audit.RecordChangesAsync(currentUser, "CategoryUpdated", "Category", category.Id,
+                AuditChanges.Between(before, after, nameof(CategoryDto.Id)), ct);
             await uow.SaveChangesAsync(ct);
             return after;
         }

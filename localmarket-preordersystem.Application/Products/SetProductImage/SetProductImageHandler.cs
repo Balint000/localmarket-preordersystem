@@ -14,6 +14,7 @@ namespace localmarket_preordersystem.Application.Products.SetProductImage
     public sealed class SetProductImageHandler(
         IProductRepository products,
         IImageStorage images,
+        IAuditLogRepository audit,
         IUnitOfWork uow,
         ICurrentUserService currentUser,
         TimeProvider time)
@@ -44,6 +45,9 @@ namespace localmarket_preordersystem.Application.Products.SetProductImage
             var previous = product.ImageFileName;
             var fileName = await images.SaveAsync(content, extension, ct);
             product.SetImage(fileName);
+            // a fájlnév generált, a piacvezetőnek nem mond semmit: azt naplózzuk, volt-e már kép (csere vagy új)
+            await audit.RecordAsync(currentUser, "ProductImageSet", "Product", product.Id,
+                new { HasImage = previous is not null }, new { HasImage = true }, ct);
 
             try
             {

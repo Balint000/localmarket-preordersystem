@@ -9,7 +9,7 @@ namespace localmarket_preordersystem.Application.Users.ChangeMyEmail
     /// E-mail cím módosítása DEMÓ MÓDBAN: nincs e-mailes megerősítés, a változás azonnal érvénybe lép.
     /// Biztonsági okból a jelenlegi jelszót kéri. Éles környezetben megerősítő levelet kellene küldeni.
     /// </summary>
-    public sealed class ChangeMyEmailHandler(IUserRepository users, IPasswordHasher hasher, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
+    public sealed class ChangeMyEmailHandler(IUserRepository users, IPasswordHasher hasher, IAuditLogRepository audit, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
     {
         public async Task<UserDto> HandleAsync(ChangeMyEmailCommand command, CancellationToken ct = default)
         {
@@ -30,7 +30,10 @@ namespace localmarket_preordersystem.Application.Users.ChangeMyEmail
             {
                 if (await users.EmailExistsAsync(normalized, ct))
                     throw new ConflictException("Ez az e-mail cím már regisztrálva van.");
+                var before = user.Email;
                 user.Email = normalized;
+                await audit.RecordChangesAsync(currentUser, "UserEmailChanged", "User", user.Id,
+                    new AuditChanges().Field("Email", before, normalized), ct);
             }
 
             await unitOfWork.SaveChangesAsync(ct);

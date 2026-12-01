@@ -38,6 +38,7 @@
                         <div class="mt-auto pt-3 d-flex gap-2 flex-wrap">
                             <button class="btn btn-outline-primary btn-sm" @onclick="() => OpenEdit(m)"><Icon Name="pencil" Size="16" />Szerkesztés</button>
                             <a class="btn btn-outline-secondary btn-sm" href="admin/markets/@m.Id/layout"><Icon Name="pin" Size="16" />Elrendezés, standok</a>
+                            <a class="btn btn-link btn-sm" href="admin/audit?entity=Market&id=@m.Id" title="A piac módosításainak naplója"><Icon Name="history" Size="16" />Előzmények</a>
                         </div>
                     </article>
                 }

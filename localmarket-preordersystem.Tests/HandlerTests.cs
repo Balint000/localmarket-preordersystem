@@ -87,7 +87,7 @@ public class CreatePickupSlotHandlerTests
         var producer = TestData.ApprovedProducer().WithId(1);
         var existing = PickupSlot.Create(producer, TestData.Saturday, new TimeOnly(9, 0), new TimeOnly(12, 0), 5).WithId(10);
         var slots = new FakePickupSlotRepository(existing);
-        var handler = new CreatePickupSlotHandler(new FakeProducerRepository(producer), slots, new FakeUnitOfWork(),
+        var handler = new CreatePickupSlotHandler(new FakeProducerRepository(producer), slots, new FakeAuditLog(), new FakeUnitOfWork(),
             new FakeCurrentUser(5, Role.Producer, producerId: 1), new FixedTimeProvider(TestData.Now));
         return (handler, slots);
     }
