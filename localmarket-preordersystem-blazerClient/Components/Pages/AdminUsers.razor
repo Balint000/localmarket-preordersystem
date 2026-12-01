@@ -55,6 +55,8 @@
                             <td>@Labels.Date(u.CreatedAt)</td>
                             <td><span class="lm-badge @(u.IsActive ? "badge-ok" : "badge-bad")">@(u.IsActive ? "Aktív" : "Letiltott")</span></td>
                             <td class="text-end text-nowrap">
+                                <a class="btn btn-link btn-sm" href="admin/audit?entity=User&id=@u.Id" title="A fiók módosításainak naplója (név, telefonszám, e-mail, jelszó, letiltás)"><Icon Name="history" Size="16" />Előzmények</a>
+                                <a class="btn btn-link btn-sm" href="admin/audit?user=@u.Id" title="Minden művelet, amit ez a felhasználó végzett">Műveletei</a>
                                 @if (u.Id == Auth.UserId)
                                 {
                                     <span class="small text-muted">Saját fiók</span>

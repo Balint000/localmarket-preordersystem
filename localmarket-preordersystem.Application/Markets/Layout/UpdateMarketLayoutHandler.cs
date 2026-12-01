@@ -46,10 +46,13 @@ namespace localmarket_preordersystem.Application.Markets.Layout
                 if (reason is null) continue;
                 p.UnassignStall();
                 unassigned.Add(new UnassignedProducerDto(p.Id, p.Name, number, reason));
+                // az árus saját előzményeiben is látszódjon, miért veszítette el a standját
+                await audit.RecordAsync(currentUser, "ProducerStallUnassigned", "Producer", p.Id,
+                    new { StallNumber = number }, new { StallNumber = 0, Reason = reason }, ct);
             }
 
             await audit.RecordAsync(currentUser, "MarketLayoutUpdated", "Market", market.Id, before,
-                new { layout.Columns, layout.Rows, Stalls = layout.Stalls.Count, Unassigned = unassigned.Select(u => u.ProducerId) }, ct);
+                new { layout.Columns, layout.Rows, Stalls = layout.Stalls.Count, Unassigned = unassigned.Select(u => $"{u.ProducerName} ({u.PreviousStallNumber}.)").ToList() }, ct);
             await uow.SaveChangesAsync(ct);
             return MarketLayoutDto.From(market, all.Where(p => p.Status != ProducerStatus.Rejected), unassigned);
         }

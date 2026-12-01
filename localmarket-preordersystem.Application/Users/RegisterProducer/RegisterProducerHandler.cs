@@ -1,4 +1,5 @@
 ﻿using localmarket_preordersystem.Application.Common.Exceptions;
+using localmarket_preordersystem.Application.Common.Extensions;
 using localmarket_preordersystem.Application.Common.Interfaces;
 using localmarket_preordersystem.Domain.Entity;
 using localmarket_preordersystem.Domain.ValueObject;
@@ -17,14 +18,20 @@ namespace localmarket_preordersystem.Application.Users.RegisterProducer
         private readonly IMarketRepository _marketRepository;
         private readonly IPasswordHasher _passwordHasher;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IAuditLogRepository _audit;
+        private readonly ICurrentUserService _currentUser;
 
         public RegisterProducerHandler(
             IUserRepository userRepository,
             IProducerRepository producerRepository,
             IMarketRepository marketRepository,
             IPasswordHasher passwordHasher,
-            IUnitOfWork unitOfWork)
+            IUnitOfWork unitOfWork,
+            IAuditLogRepository audit,
+            ICurrentUserService currentUser)
         {
+            _audit = audit;
+            _currentUser = currentUser;
             _userRepository = userRepository;
             _producerRepository = producerRepository;
             _marketRepository = marketRepository;
@@ -66,6 +73,12 @@ namespace localmarket_preordersystem.Application.Users.RegisterProducer
 
             await _userRepository.AddAsync(user, cancellationToken);
             await _producerRepository.AddAsync(producer, cancellationToken);
+
+            // két bejegyzés: a fiók és az árus-profil; a végrehajtó maga az új felhasználó
+            await _audit.RecordCreatedAsync(_currentUser, "UserRegistered", "User", () => user.Id,
+                new { user.LastName, user.FirstName, user.Email, user.PhoneNumber, user.Role }, actorId: () => user.Id, cancellationToken: cancellationToken);
+            await _audit.RecordCreatedAsync(_currentUser, "ProducerRegistered", "Producer", () => producer.Id,
+                new { producer.Name, Market = market.Name, producer.StallNumber, producer.Status }, actorId: () => user.Id, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);
 
             return user.Id;

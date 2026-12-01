@@ -12,6 +12,7 @@ namespace localmarket_preordersystem.Application.Products.UpdateProduct
     public sealed class UpdateProductHandler(
         IProductRepository products,
         ICategoryRepository categories,
+        IAuditLogRepository audit,
         IUnitOfWork uow,
         ICurrentUserService currentUser,
         TimeProvider time)
@@ -31,7 +32,10 @@ namespace localmarket_preordersystem.Application.Products.UpdateProduct
             if (found.Count != ids.Count)
                 throw new NotFoundException("Egy vagy több megadott kategória nem létezik.");
 
+            var before = ProductAudit.Snapshot(product);
             product.UpdateDetails(command.Name, command.Description ?? string.Empty, found, command.Allergies ?? Array.Empty<Allergy>());
+            await audit.RecordChangesAsync(currentUser, "ProductUpdated", "Product", product.Id,
+                AuditChanges.Between(before, ProductAudit.Snapshot(product)), ct);
             await uow.SaveChangesAsync(ct);
             return ProductDto.From(product, time.GetLocalNow().DateTime);
         }

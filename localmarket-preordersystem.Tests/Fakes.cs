@@ -51,14 +51,29 @@ internal sealed class FakeAuditLog : IAuditLogRepository
         return Task.CompletedTask;
     }
 
-    public Task<PagedList<Logs>> ListAsync(string? entityName, int? entityId, int page, int pageSize, CancellationToken cancellationToken = default)
+    /// <summary>A lekérdezés-oldali tesztekhez: felhasználó-azonosító → végrehajtó adatai, (entitás, id) → olvasható név.</summary>
+    public Dictionary<int, AuditActor> Actors { get; } = new();
+    public Dictionary<(string, int), string> Labels { get; } = new();
+    public AuditLogFilter? LastFilter { get; private set; }
+
+    public Task<PagedList<AuditLogEntry>> ListAsync(AuditLogFilter filter, int page, int pageSize, CancellationToken cancellationToken = default)
     {
+        LastFilter = filter;
         var filtered = Entries
-            .Where(l => entityName is null || l.EntityName == entityName)
-            .Where(l => entityId is null || l.EntityId == entityId)
+            .Where(l => filter.EntityName is null || l.EntityName == filter.EntityName)
+            .Where(l => filter.EntityId is null || l.EntityId == filter.EntityId)
+            .Where(l => filter.Action is null || l.Action == filter.Action)
+            .Where(l => filter.SystemOnly ? l.UserId is null : filter.UserId is null || l.UserId == filter.UserId)
+            .Where(l => filter.FromUtc is null || l.CreatedAt >= filter.FromUtc)
+            .Where(l => filter.ToUtc is null || l.CreatedAt < filter.ToUtc)
             .OrderByDescending(l => l.CreatedAt)
             .ToList();
-        return Task.FromResult(new PagedList<Logs>(filtered.Skip((page - 1) * pageSize).Take(pageSize).ToList(), filtered.Count));
+        var items = filtered.Skip((page - 1) * pageSize).Take(pageSize)
+            .Select(l => new AuditLogEntry(l,
+                l.UserId is { } u && Actors.TryGetValue(u, out var a) ? a : null,
+                Labels.TryGetValue((l.EntityName, l.EntityId), out var label) ? label : null))
+            .ToList();
+        return Task.FromResult(new PagedList<AuditLogEntry>(items, filtered.Count));
     }
 }
 

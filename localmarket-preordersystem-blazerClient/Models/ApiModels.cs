@@ -15,7 +15,15 @@ public sealed record MarketInfo(int Id, string Name, string Address, bool IsActi
     public string HoursText => OpensAt is { } o && ClosesAt is { } c ? $"{o:HH\\:mm}–{c:HH\\:mm}" : "nincs megadva";
 }
 public sealed record CategoryInfo(int Id, string Name, string Description);
-public sealed record AuditLogInfo(int Id, int? UserId, string Action, string EntityName, int EntityId, string? OldValue, string? NewValue, DateTime CreatedAt);
+public sealed record AuditActorInfo(int Id, string Name, string Email, string Role);
+/// <summary>Egy mező a naplóbejegyzésben (régi → új). Changed=false: régi, teljes pillanatképben változatlan mező.</summary>
+public sealed record AuditChangeInfo(string Field, string? Old, string? New, bool Changed);
+public sealed record AuditLogInfo(int Id, int? UserId, string Action, string EntityName, int EntityId, string? OldValue, string? NewValue, DateTime CreatedAt,
+    AuditActorInfo? Actor = null, string? EntityLabel = null, IReadOnlyList<AuditChangeInfo>? Changes = null);
+
+/// <summary>Naplószűrő (a /admin/audit oldal URL-jében is ez utazik, így a szűrt nézet linkelhető).</summary>
+public sealed record AuditQuery(string? EntityName = null, int? EntityId = null, string? Action = null, int? UserId = null, bool System = false,
+    DateOnly? From = null, DateOnly? To = null, int Page = 1, int PageSize = 25);
 
 public sealed record ProductStockInfo(DateTime WeekStartDate, decimal Quantity, decimal ReservedQuantity, decimal AvailableQuantity, string Unit, decimal UnitPrice, decimal OrderStep = 1m);
 public sealed record ProductInfo(

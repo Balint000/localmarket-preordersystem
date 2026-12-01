@@ -23,7 +23,10 @@ Mintaadatok: seedelt admin (`admin@localmarket.test`), vásárló (`vevo@localma
 | T15 | Export | `GET /api/export/orders/{id}?format=Csv` és szedési lista | JSON/CSV letöltés |
 | T16 | Időjárás | `GET /api/weather/markets/{id}` | Előrejelzés (Open-Meteo) vagy kezelt hiba |
 | T17 | Riportok | `/reports/*` | Top termékek, lemondási arány, árusi forgalom, át nem vett rendelések |
-| T18 | Audit | `GET /api/audit` adminként | Kritikus változások listázva |
+| T18 | Audit | `GET /api/audit` adminként | Kritikus változások listázva, végrehajtó névvel, entitás olvasható névvel, mezőnkénti változáslistával |
+| T18b | Audit – mezőszintű változás | Árus átnevezi magát, vevő módosítja a telefonszámát, admin módosítja a piac zárási idejét | Egy-egy bejegyzés, benne csak a módosult mező (régi → új); változás nélküli mentés nem naplóz |
+| T18c | Audit – szűrés | `GET /api/audit?entityName=Producer&entityId=…`, `?userId=…`, `?system=true`, `?action=…&from=…&to=…` | Csak az adott elem előzményei / a felhasználó műveletei / az automatikus folyamatok / a művelet az időszakban; fordított időszak és `system`+`userId` együtt: 400 |
+| T18d | Audit – titkos adat | Jelszócsere | „Jelszó módosítva” bejegyzés, sem a régi, sem az új jelszó (hash) nem szerepel |
 | T19 | Fiók letiltása | Admin letiltja a vásárlót, majd a vásárló a korábbi (még nem lejárt) tokenjével hív | 401, a kliens kijelentkeztet; a belépés is 401; az újraengedélyezés után működik |
 | T20 | Letiltási védelmek | Admin a saját fiókját, illetve az utolsó aktív admint próbálja letiltani | 409 |
 | T21 | Átfedő idősáv | Árus 9–12 mellé 11–13:30-as idősávot hirdet ugyanarra a napra | 409; a csak érintkező 12–14 megengedett |

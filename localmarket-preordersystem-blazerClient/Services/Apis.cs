@@ -144,10 +144,16 @@ public sealed class AdminApi(ApiClient api)
     public Task<ApiResult<IReadOnlyList<VendorRevenueInfo>>> VendorRevenueAsync(DateTime? from, DateTime? to) => api.GetAsync<IReadOnlyList<VendorRevenueInfo>>("api/reports/vendor-revenue" + Range(from, to), default);
     public Task<ApiResult<IReadOnlyList<UnclaimedOrderInfo>>> UnclaimedAsync(DateTime? from, DateTime? to) => api.GetAsync<IReadOnlyList<UnclaimedOrderInfo>>("api/reports/unclaimed-orders" + Range(from, to), default);
 
-    public Task<ApiResult<PagedResponse<AuditLogInfo>>> AuditAsync(string? entityName, int page, int pageSize = 25, CancellationToken ct = default)
+    public Task<ApiResult<PagedResponse<AuditLogInfo>>> AuditAsync(AuditQuery query, CancellationToken ct = default)
     {
-        var q = new List<string> { "page=" + page, "pageSize=" + pageSize };
-        if (!string.IsNullOrWhiteSpace(entityName)) q.Add("entityName=" + Uri.EscapeDataString(entityName.Trim()));
+        var q = new List<string> { "page=" + query.Page, "pageSize=" + query.PageSize };
+        if (!string.IsNullOrWhiteSpace(query.EntityName)) q.Add("entityName=" + Uri.EscapeDataString(query.EntityName.Trim()));
+        if (query.EntityId is { } id) q.Add("entityId=" + id);
+        if (!string.IsNullOrWhiteSpace(query.Action)) q.Add("action=" + Uri.EscapeDataString(query.Action.Trim()));
+        if (query.System) q.Add("system=true");
+        else if (query.UserId is { } u) q.Add("userId=" + u);
+        if (query.From is { } f) q.Add($"from={f:yyyy-MM-dd}");
+        if (query.To is { } t) q.Add($"to={t:yyyy-MM-dd}");
         return api.GetAsync<PagedResponse<AuditLogInfo>>("api/audit?" + string.Join('&', q), ct);
     }
 

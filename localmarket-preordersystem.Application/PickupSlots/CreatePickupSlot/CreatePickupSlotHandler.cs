@@ -20,7 +20,7 @@ namespace localmarket_preordersystem.Application.PickupSlots.CreatePickupSlot
     }
 
     /// <summary>Átvételi idősáv hirdetése — jóváhagyott árus, a piac nyitvatartási napjára, nem múltbeli napra.</summary>
-    public sealed class CreatePickupSlotHandler(IProducerRepository producers, IPickupSlotRepository slots, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
+    public sealed class CreatePickupSlotHandler(IProducerRepository producers, IPickupSlotRepository slots, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<PickupSlotDto> HandleAsync(CreatePickupSlotCommand command, CancellationToken ct = default)
         {
@@ -40,6 +40,8 @@ namespace localmarket_preordersystem.Application.PickupSlots.CreatePickupSlot
             var slot = PickupSlot.Create(producer, command.Date, command.StartTime, command.EndTime, command.Capacity);
             await PickupSlotSupport.EnsureNoOverlapAsync(slots, producerId, command.Date, command.StartTime, command.EndTime, null, ct);
             await slots.AddAsync(slot, ct);
+            await audit.RecordCreatedAsync(currentUser, "PickupSlotCreated", "PickupSlot", () => slot.Id,
+                PickupSlotAudit.Snapshot(slot), cancellationToken: ct);
             await uow.SaveChangesAsync(ct);
             return PickupSlotDto.From(slot, now);
         }

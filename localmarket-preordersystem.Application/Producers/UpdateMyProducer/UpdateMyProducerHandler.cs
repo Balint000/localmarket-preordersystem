@@ -19,7 +19,7 @@ namespace localmarket_preordersystem.Application.Producers.UpdateMyProducer
     }
 
     /// <summary>Az árus a SAJÁT profilját szerkeszti (az azonosítót a tokenből kapjuk, nem a kérésből). A standot nem módosíthatja.</summary>
-    public sealed class UpdateMyProducerHandler(IProducerRepository producers, IUnitOfWork uow, ICurrentUserService currentUser)
+    public sealed class UpdateMyProducerHandler(IProducerRepository producers, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<ProducerDto> HandleAsync(UpdateMyProducerCommand command, CancellationToken ct = default)
         {
@@ -31,7 +31,10 @@ namespace localmarket_preordersystem.Application.Producers.UpdateMyProducer
             if (command.StallNumber is { } stall && stall != producer.StallNumber)
                 throw new ForbiddenAccessException("A standszámot a piacvezető osztja ki a piac elrendezése alapján; ha módosítás kell, kérd tőle.");
 
+            var before = producer.Name;
             producer.Rename(command.Name);
+            await audit.RecordChangesAsync(currentUser, "ProducerUpdated", "Producer", producer.Id,
+                new AuditChanges().Field("Name", before, producer.Name), ct);
             await uow.SaveChangesAsync(ct);
             return ProducerDto.From(producer);
         }
