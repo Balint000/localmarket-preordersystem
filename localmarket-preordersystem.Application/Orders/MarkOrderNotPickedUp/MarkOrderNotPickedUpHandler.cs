@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.MarkOrderNotPickedUp
 {
     public sealed record MarkOrderNotPickedUpCommand(int OrderId);
 
-    /// <summary>Az árus jelzi, hogy a rendelést nem vették át.</summary>
     public sealed class MarkOrderNotPickedUpHandler(IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<OrderDto> HandleAsync(MarkOrderNotPickedUpCommand command, CancellationToken ct = default)

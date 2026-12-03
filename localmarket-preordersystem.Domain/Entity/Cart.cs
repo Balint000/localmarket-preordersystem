@@ -15,7 +15,6 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private Cart()
         {
-            // EF Core-nak
         }
 
         public static Cart CreateEmpty(User user)

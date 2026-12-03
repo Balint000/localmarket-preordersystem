@@ -11,11 +11,11 @@ namespace localmarket_preordersystem.Domain.ValueObject
         PartiallyFulfilled = 3,
         PickedUp = 4,
         Cancelled = 5,
-        Disputed = 6, // felülvizsgálás alatt; vitás rendeléshez status
-        Rejected = 7, // árus elutasította
+        Disputed = 6,
+        Rejected = 7,
 
-        Ready = 8, // összekészítve, átvehető
-        NotPickedUp = 9, // az idősáv lejárt, a vevő nem vette át (az árus jelöli)
-        Expired = 10, // az árus az idősáv végéig nem válaszolt a függő rendelésre (automatikus lezárás)
+        Ready = 8,
+        NotPickedUp = 9,
+        Expired = 10,
     }
 }

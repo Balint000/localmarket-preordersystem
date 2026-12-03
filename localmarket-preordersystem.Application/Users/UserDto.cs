@@ -2,7 +2,6 @@ using localmarket_preordersystem.Domain.Entity;
 
 namespace localmarket_preordersystem.Application.Users
 {
-    /// <summary>Felhasználó nyilvános adatai (jelszó-hash soha nem kerül ki), árus esetén a profil összegzésével.</summary>
     public sealed record UserDto(
         int Id,
         string FirstName,

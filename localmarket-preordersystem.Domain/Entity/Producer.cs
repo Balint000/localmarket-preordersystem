@@ -23,12 +23,11 @@ namespace localmarket_preordersystem.Domain.Entity
 
         public List<PickupSlot> PickupSlots { get; private set; } = new();
 
-        public string? RejectionReason { get; private set; } // elutasítás indoklásának tárolása
-        public DateTime RegisteredAt { get; private set; } = DateTime.UtcNow; // mikor lett elfogadva
+        public string? RejectionReason { get; private set; }
+        public DateTime RegisteredAt { get; private set; } = DateTime.UtcNow;
 
         private Producer()
         {
-            // EF Core-nak
         }
 
         public static Producer Register(Market market, string name, int stallNumber)
@@ -52,7 +51,6 @@ namespace localmarket_preordersystem.Domain.Entity
             };
         }
 
-        /// <summary>Piacvezető jóváhagyja az árust, függőben lévő státuszból lehetséges.</summary>
         public void Approve()
         {
             if (Status != ProducerStatus.Pending)
@@ -72,7 +70,6 @@ namespace localmarket_preordersystem.Domain.Entity
             RejectionReason = reason;
         }
 
-        /// <summary>A Product.Create ezt hívja meg, csak jóváhagyott árus listázhat terméket.</summary>
         public bool CanListProducts() => Status == ProducerStatus.Approved;
 
         public void Rename(string name)
@@ -82,10 +79,6 @@ namespace localmarket_preordersystem.Domain.Entity
             Name = name.Trim();
         }
 
-        /// <summary>
-        /// Fix stand kiosztása (piacvezető). 0 = nincs kiosztva. Hogy a stand létezik-e a piac elrendezésében,
-        /// és nem foglalt-e, az Application ellenőrzi (más árusok adatára van szükség).
-        /// </summary>
         public void AssignStall(int stallNumber)
         {
             if (stallNumber < 0)

@@ -21,8 +21,7 @@ builder.Services.AddControllers()
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
-// A "ma" és az idősávok időpontjai a piac helyi idejében értendők (a konténer UTC-ben fut),
-// ezért a TimeProvider az App:TimeZone időzónát használja. Az AddApplication TryAdd-ja nem írja felül.
+// A konténer UTC-ben fut, a TimeProvider az App:TimeZone szerint számol.
 builder.Services.AddSingleton<TimeProvider>(ZonedTimeProvider.Create(builder.Configuration["App:TimeZone"] ?? "Europe/Budapest"));
 builder.Services.AddSingleton(new OrderPolicy(
     TimeSpan.FromHours(Math.Clamp(builder.Configuration.GetValue("Orders:CustomerCancellationCutoffHours", 12), 0, 7 * 24))));
@@ -32,16 +31,12 @@ if (builder.Configuration.GetValue("Orders:ExpiryEnabled", true))
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApiAuth();
 
-// Kéréskorlátozás. Figyelem: a Blazor Server kliens szerver oldalról hívja az API-t, ezért az összes
-// felhasználó ugyanarról az IP-ről érkezik, így a limit gyakorlatilag globális. Emiatt a határok
-// szándékosan bőkezűek, és konfigurálhatók (RateLimit:*).
+// A Blazor Server miatt minden kérés egy IP-ről jön, ezért bejelentkezve felhasználónként korlátozunk.
 var generalPerMinute = builder.Configuration.GetValue("RateLimit:GeneralPerMinute", 1200);
 var authPerMinute = builder.Configuration.GetValue("RateLimit:AuthPerMinute", 60);
 builder.Services.AddRateLimiter(o =>
 {
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    // Bejelentkezett kérésnél felhasználónként, egyébként IP szerint számolunk. A Blazor Server kliens
-    // miatt minden kérés ugyanarról az IP-ről jön, így az IP-alapú kulcs csak a vendégforgalomra marad.
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
         RateLimitPartition.GetFixedWindowLimiter(
             ctx.User.FindFirst(JwtClaimNames.UserId)?.Value is { } userId
@@ -89,10 +84,9 @@ if (app.Environment.IsDevelopment())
 else
     app.UseHttpsRedirection();
 
-// Feltöltött termékképek kiszolgálása (a gyökérmappa az ImageStorage:RootPath-ból jön).
 var imageRoot = Path.GetFullPath(app.Services.GetRequiredService<IOptions<ImageStorageOptions>>().Value.RootPath);
 Directory.CreateDirectory(imageRoot);
-DemoImages.CopyMissing(imageRoot, app.Logger); // a SeedDemoData migráció termékeinek képei
+DemoImages.CopyMissing(imageRoot, app.Logger);
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(imageRoot),
@@ -101,13 +95,13 @@ app.UseStaticFiles(new StaticFileOptions
     OnPrepareResponse = ctx =>
     {
         ctx.Context.Response.Headers.XContentTypeOptions = "nosniff";
-        ctx.Context.Response.Headers.CacheControl = "public,max-age=86400"; // a fájlnév egyedi (GUID), csere = új URL
+        ctx.Context.Response.Headers.CacheControl = "public,max-age=86400";
     }
 });
 
 app.UseCors();
 app.UseAuthentication();
-app.UseRateLimiter(); // a hitelesítés után, hogy a felhasználó szerinti kulcs elérhető legyen
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));

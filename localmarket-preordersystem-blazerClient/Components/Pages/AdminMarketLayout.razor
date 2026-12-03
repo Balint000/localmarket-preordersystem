@@ -159,7 +159,6 @@
 @code {
     private enum Template { TwoRows, Ring }
 
-    /// <summary>Szerkeszthető stand (a mentésig csak a kliensben él).</summary>
     private sealed class EditStall
     {
         public int Number { get; set; }
@@ -221,7 +220,6 @@
         + (s.ProducerId is int pid ? ProducerColor.Css(pid) + " taken" : "free")
         + (s.ProducerStatus == "Pending" ? " pending" : "");
 
-    // --- rács-geometria
     private bool Fits(EditStall? self, int x, int y, int w, int h) =>
         x >= 0 && y >= 0 && x + w <= _columns && y + h <= _rows
         && !_stalls.Any(o => o != self && x < o.X + o.Width && o.X < x + w && y < o.Y + o.Height && o.Y < y + h);
@@ -302,13 +300,11 @@
 
     private void ApplyTemplate(Template t)
     {
-        // a kiosztott standszámok megmaradnak, ha a sablonban is szerepelnek (a mentés után is az árusnál maradnak)
         var assigned = _stalls.Where(s => s.ProducerId is not null).ToDictionary(s => s.Number);
         var w = Math.Clamp(_newW, 1, 6); var h = Math.Clamp(_newH, 1, 6);
         var list = new List<EditStall>();
         if (t == Template.TwoRows)
         {
-            // két, egymással szemben álló sor, köztük közlekedő sáv
             var perRow = Math.Max(1, (_columns - 2) / w);
             var gap = Math.Max(1, _rows - 2 * h - 2);
             for (var i = 0; i < perRow; i++) list.Add(new EditStall { X = 1 + i * w, Y = 1, Width = w, Height = h });
@@ -316,7 +312,6 @@
         }
         else
         {
-            // körben a rács szélén, középen szabad tér
             for (var x = 0; x + w <= _columns; x += w) list.Add(new EditStall { X = x, Y = 0, Width = w, Height = h });
             for (var x = 0; x + w <= _columns; x += w) list.Add(new EditStall { X = x, Y = _rows - h, Width = w, Height = h });
             for (var y = h; y + h <= _rows - h; y += h)

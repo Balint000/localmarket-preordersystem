@@ -3,14 +3,10 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Cart
 {
-    /// <param name="Unit">A legközelebbi rendelhető hét mértékegysége (null, ha jelenleg nincs rendelhető kínálat).</param>
-    /// <param name="OrderStep">A léptető lépésköze ehhez az egységhez.</param>
     public sealed record CartItemDto(int ProductId, string ProductName, decimal Quantity, decimal UnitPriceSnapshot, decimal LineTotal, string? Unit = null, decimal OrderStep = 1m);
 
     public sealed record CartProducerGroupDto(int ProducerId, string? ProducerName, decimal Subtotal, IReadOnlyList<CartItemDto> Items);
 
-    /// <summary>Többárusos kosár: árusonként csoportosítva (a rendelés leadásakor árusonként külön Order lesz).
-    /// Az árak tájékoztató pillanatképek, a végső ár a rendeléskor, az átvételi hét kínálatából dől el.</summary>
     public sealed record CartDto(IReadOnlyList<CartProducerGroupDto> Groups, decimal EstimatedTotal)
     {
         public static CartDto Empty { get; } = new(Array.Empty<CartProducerGroupDto>(), 0m);

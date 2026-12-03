@@ -9,7 +9,6 @@ using localmarket_preordersystem.Application.Categories;
 
 namespace localmarket_preordersystem.Application.PickupSlots.ListPickupSlots
 {
-    /// <summary>Egy árus még le nem járt idősávjai (vásárlóknak a rendeléshez). Nyilvános. Az IsBookable jelzi, foglalható-e.</summary>
     public sealed class ListPickupSlotsHandler(IPickupSlotRepository slots, TimeProvider time)
     {
         public async Task<IReadOnlyList<PickupSlotDto>> HandleAsync(int producerId, CancellationToken ct = default)

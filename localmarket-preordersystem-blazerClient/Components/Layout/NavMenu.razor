@@ -6,7 +6,6 @@
 
 <AuthorizeView>
     <Authorized>
-        @* mobil sáv: márka, kosár (vásárló), menü *@
         <header class="lm-mobilebar">
             <a class="lm-brand" href="dashboard" aria-label="LocalMarket áttekintés">
                 <span class="lm-brand-mark"><Icon Name="leaf" /></span>
@@ -143,7 +142,6 @@
 
     private void OnCartChanged() => _ = InvokeAsync(StateHasChanged);
 
-    // navigáció után a mobil fiók magától bezárul
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(() =>
     {
         if (!_open) return;
@@ -179,7 +177,6 @@
         catch (InvalidOperationException) { }
     }
 
-    // a navbar-számláló a kosár tényleges (szerver oldali) tartalmából jön, nem kliensoldali számolásból
     private async Task RefreshCartCountAsync()
     {
         await Auth.GetAuthenticationStateAsync();

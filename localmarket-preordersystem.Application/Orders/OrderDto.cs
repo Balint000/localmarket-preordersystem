@@ -46,7 +46,6 @@ namespace localmarket_preordersystem.Application.Orders
             o.Items.Select(i => new OrderItemDto(i.ProductId, i.ProductName, i.Unit.ToString(), i.UnitPrice, i.Quantity, i.FulfilledQuantity, i.Total, i.Status.ToString())).ToList(),
             o.PickupSlot?.Producer?.MarketId,
             o.PickupSlot?.Producer?.Market?.Name,
-            // a jelenlegi fix stand (a piacvezető osztja ki); 0 = még nincs kiosztva
             o.PickupSlot?.Producer is { StallNumber: > 0 } pr ? pr.StallNumber : null);
     }
 }

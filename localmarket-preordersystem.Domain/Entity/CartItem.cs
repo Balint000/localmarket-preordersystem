@@ -15,11 +15,10 @@ namespace localmarket_preordersystem.Domain.Entity
         public Product Product { get; set; } = null!;
 
         public decimal Quantity { get; set; }
-        public decimal UnitPriceSnapshot{ get; set; } // a kosárba tételkori ár
+        public decimal UnitPriceSnapshot{ get; set; }
 
         private CartItem()
         {
-            // EF Core-nak
         }
 
         internal static CartItem Create(Product product, decimal quantity, decimal unitPriceSnapshot)

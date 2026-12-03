@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.AcceptOrderPartially
 {
     public sealed record FulfilledLine(int ProductId, decimal Quantity);
 
-    /// <summary>Részleges teljesítés: a felsorolt tételekből ennyit vállal az árus (ami nincs felsorolva, az 0).</summary>
     public sealed record AcceptOrderPartiallyCommand(int OrderId, IReadOnlyList<FulfilledLine> Lines);
 
     public static class AcceptOrderPartiallyValidator
@@ -34,7 +33,6 @@ namespace localmarket_preordersystem.Application.Orders.AcceptOrderPartially
             var itemsBefore = OrderAudit.Items(order);
             var totalBefore = order.TotalAmount;
             var released = order.AcceptPartially(command.Lines.ToDictionary(l => l.ProductId, l => l.Quantity), time.GetLocalNow().DateTime);
-            // a rendelés az idősávot továbbra is foglalja, csak a hiányzó mennyiség kerül vissza a készletbe
             await OrderSupport.ReleaseAsync(products, order, released, releaseSlot: false, ct);
             await OrderSupport.AuditStatusAsync(audit, currentUser, "OrderPartiallyFulfilled", order, before, ct, itemsBefore, totalBefore);
             await uow.SaveChangesAsync(ct);

@@ -23,14 +23,8 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private User()
         {
-            // EF Core-nak kell
         }
 
-        /// <summary>
-        /// Regisztráció. A jelszó hash-elése Application/Infrastructure feladat (pl. egy
-        /// IPasswordHasher interfészen keresztül), a Domain csak a kész hash-t tárolja,
-        /// nem függhet konkrét hashing könyvtártól.
-        /// </summary>
         public static User Register(string firstName, string lastName, string email, string passwordHash, Role role, string phoneNumber)
         {
             if (string.IsNullOrWhiteSpace(firstName))
@@ -55,7 +49,6 @@ namespace localmarket_preordersystem.Domain.Entity
             };
         }
 
-        /// <summary>Producer szerepkörű felhasználóhoz köti a saját árus-profilját (regisztráció után).</summary>
         public void AttachProducerProfile(Producer producer)
         {
             if (Role != Role.Producer)

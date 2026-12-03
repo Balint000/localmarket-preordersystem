@@ -21,7 +21,6 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private Payment()
         {
-            // EF Core-nak kell
         }
 
         public static Payment Create(Order order, decimal amount, PaymentMethod method)

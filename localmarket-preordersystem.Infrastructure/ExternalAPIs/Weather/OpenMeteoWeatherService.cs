@@ -34,7 +34,6 @@ internal sealed class OpenMeteoWeatherService(HttpClient http, ILogger<OpenMeteo
 
         using var response = await http.GetAsync(url, ct);
 
-        // Too far ahead / invalid date: no forecast available.
         if (response.StatusCode == System.Net.HttpStatusCode.BadRequest)
             return null;
 

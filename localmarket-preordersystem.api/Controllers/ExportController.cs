@@ -12,7 +12,6 @@ namespace localmarket_preordersystem.api.Controllers;
 [Route("api/export")]
 public class ExportController : ControllerBase
 {
-    // FE: format=Json|Csv; response is a file download (use blob).
     [HttpGet("orders/{id:int}")]
     public async Task<IActionResult> OrderSummary(int id, [FromQuery] ExportFormat? format, ExportOrderSummaryHandler handler, CancellationToken ct)
     {

@@ -8,7 +8,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Reports.VendorRevenue
 {
-    /// <summary>Árusonkénti bevétel: az átvett (PickedUp) rendelések teljesített értéke.</summary>
     public sealed record VendorRevenueDto(int ProducerId, string ProducerName, int OrderCount, decimal Revenue);
     public sealed record VendorRevenueQuery(DateTime? From = null, DateTime? To = null);
 

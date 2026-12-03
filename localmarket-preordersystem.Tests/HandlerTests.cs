@@ -47,7 +47,6 @@ public class SetUserActiveHandlerTests
     [Fact]
     public async Task The_last_active_admin_cannot_be_deactivated()
     {
-        // a hívó admin (1) már le van tiltva a tárolóban: rajta kívül csak a 3-as az aktív admin
         var caller = Admin(1);
         caller.Deactivate();
         var (handler, _, _) = Build(1, caller, Admin(3));
@@ -117,13 +116,13 @@ public class PickupSlotOverlapTests
         PickupSlot.Create(TestData.ApprovedProducer(), TestData.Saturday, new TimeOnly(9, 0), new TimeOnly(12, 0), 5);
 
     [Theory]
-    [InlineData(8, 10, true)]   // belelóg az elejébe
-    [InlineData(11, 13, true)]  // belelóg a végébe
-    [InlineData(10, 11, true)]  // benne van
-    [InlineData(8, 13, true)]   // körbeveszi
-    [InlineData(12, 14, false)] // csak érintkezik (vége = kezdete)
-    [InlineData(7, 9, false)]   // csak érintkezik (eleje)
-    [InlineData(13, 15, false)] // teljesen utána
+    [InlineData(8, 10, true)]
+    [InlineData(11, 13, true)]
+    [InlineData(10, 11, true)]
+    [InlineData(8, 13, true)]
+    [InlineData(12, 14, false)]
+    [InlineData(7, 9, false)]
+    [InlineData(13, 15, false)]
     public void Overlap_is_detected_on_the_same_day(int start, int end, bool expected)
         => Assert.Equal(expected, NineToTwelve().Overlaps(TestData.Saturday, new TimeOnly(start, 0), new TimeOnly(end, 0)));
 

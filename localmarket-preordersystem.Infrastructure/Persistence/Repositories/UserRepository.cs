@@ -22,8 +22,6 @@ internal sealed class UserRepository(MarketDbContext context) : IUserRepository
     public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default)
         => context.Users.CountAsync(u => u.Role == Role.Admin && u.IsActive, cancellationToken);
 
-    // A User.Register az e-mailt mindig kisbetűsre normalizálja, ezért itt elég az egyenlőség-vizsgálat;
-    // a korábbi `Email.ToLower() == ...` nem tudta használni az Email egyedi indexét (teljes táblaolvasás).
     public Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         var normalized = email.Trim().ToLowerInvariant();

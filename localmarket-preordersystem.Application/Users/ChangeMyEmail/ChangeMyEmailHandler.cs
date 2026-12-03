@@ -5,10 +5,6 @@ using localmarket_preordersystem.Application.Common.Validation;
 
 namespace localmarket_preordersystem.Application.Users.ChangeMyEmail
 {
-    /// <summary>
-    /// E-mail cím módosítása DEMÓ MÓDBAN: nincs e-mailes megerősítés, a változás azonnal érvénybe lép.
-    /// Biztonsági okból a jelenlegi jelszót kéri. Éles környezetben megerősítő levelet kellene küldeni.
-    /// </summary>
     public sealed class ChangeMyEmailHandler(IUserRepository users, IPasswordHasher hasher, IAuditLogRepository audit, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
     {
         public async Task<UserDto> HandleAsync(ChangeMyEmailCommand command, CancellationToken ct = default)

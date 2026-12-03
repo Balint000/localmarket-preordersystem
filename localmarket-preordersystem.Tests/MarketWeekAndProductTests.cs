@@ -7,7 +7,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Tests;
 
-/// <summary>Nyitvatartási órák, a hét lezárása (a heti kínálat rendelhetősége), archiválás, admin termék-törlés.</summary>
 public class MarketHoursTests
 {
     [Fact]
@@ -21,7 +20,7 @@ public class MarketHoursTests
     [Fact]
     public void Slot_must_be_within_the_opening_hours()
     {
-        var producer = TestData.ApprovedProducer(); // 07:00–13:00
+        var producer = TestData.ApprovedProducer();
         Assert.Throws<DomainException>(() => PickupSlot.Create(producer, TestData.Saturday, new TimeOnly(12, 0), new TimeOnly(14, 0), 3));
         Assert.Throws<DomainException>(() => PickupSlot.Create(producer, TestData.Saturday, new TimeOnly(6, 0), new TimeOnly(8, 0), 3));
         PickupSlot.Create(producer, TestData.Saturday, new TimeOnly(7, 0), new TimeOnly(13, 0), 3);
@@ -31,17 +30,17 @@ public class MarketHoursTests
     public void Narrowed_hours_make_an_existing_slot_unbookable()
     {
         var producer = TestData.ApprovedProducer();
-        var slot = TestData.Slot(producer); // 9–12
+        var slot = TestData.Slot(producer);
         producer.Market.SetOpeningHours(new TimeOnly(7, 0), new TimeOnly(11, 0));
         Assert.False(slot.IsBookable(TestData.Now));
         Assert.Throws<DomainException>(() => slot.Book(TestData.Now));
     }
 
     [Theory]
-    [InlineData(2026, 11, 16, 10, true)]   // hétfő: szombat még előttünk
-    [InlineData(2026, 11, 21, 12, true)]   // szombat zárás (13:00) előtt
-    [InlineData(2026, 11, 21, 13, false)]  // szombat zárás után
-    [InlineData(2026, 11, 22, 9, false)]   // vasárnap: a héten nincs több piacnap
+    [InlineData(2026, 11, 16, 10, true)]
+    [InlineData(2026, 11, 21, 12, true)]
+    [InlineData(2026, 11, 21, 13, false)]
+    [InlineData(2026, 11, 22, 9, false)]
     public void Week_is_open_until_the_last_market_day_closes(int y, int m, int d, int h, bool expected)
     {
         var market = Market.Create("Piac", "Fő tér 1", [DayOfWeek.Saturday]);
@@ -55,10 +54,10 @@ public class WeeklyOfferTests
     public void Current_week_offer_is_not_orderable_after_the_last_market_day()
     {
         var producer = TestData.ApprovedProducer();
-        var product = TestData.ProductWithStock(producer); // a 2026-11-16-i hét kínálata
+        var product = TestData.ProductWithStock(producer);
 
         Assert.NotNull(product.GetNextAvailableStock(TestData.OnPickupDay));
-        Assert.Null(product.GetNextAvailableStock(TestData.AfterPickup));            // szombat 13:00 után
+        Assert.Null(product.GetNextAvailableStock(TestData.AfterPickup));
         Assert.Single(product.GetClosedWeekStocks(TestData.AfterPickup));
     }
 
@@ -94,7 +93,7 @@ public class StockReviewHandlerTests
     public async Task Closed_week_shows_leftover_and_a_hint()
     {
         var producer = TestData.ApprovedProducer().WithId(1);
-        var plenty = TestData.ProductWithStock(producer, quantity: 10m).WithId(1);  // 2 kg rendelve → 80% maradt
+        var plenty = TestData.ProductWithStock(producer, quantity: 10m).WithId(1);
         var slot = TestData.Slot(producer, capacity: 5);
         Order.Place(TestData.Customer(), slot, [(plenty, 2m)], TestData.Now);
         var soldOut = Product.Create(producer, "Körte", "", [Category.Create("Gyümölcs", "")]).WithId(2);

@@ -6,11 +6,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Users.RegisterProducer
 {
-    /// <summary>
-    /// Árus regisztrációja. A létrejövő Producer.Status alapból Pending — a piacvezető
-    /// jóváhagyása (Producer.Approve(), külön use case) nélkül nem hozhat létre terméket
-    /// (ld. Product.Create invariáns). Ez a use case tehát NEM ad azonnali listázási jogot.
-    /// </summary>
     public sealed class RegisterProducerHandler
     {
         private readonly IUserRepository _userRepository;
@@ -58,7 +53,6 @@ namespace localmarket_preordersystem.Application.Users.RegisterProducer
                 Role.Producer,
                 command.PhoneNumber);
 
-            // A standot a piacvezető osztja ki. Megadni csak akkor lehet, ha a stand létezik és szabad.
             if (command.StallNumber > 0)
             {
                 if (!market.Layout.HasStall(command.StallNumber))
@@ -74,7 +68,6 @@ namespace localmarket_preordersystem.Application.Users.RegisterProducer
             await _userRepository.AddAsync(user, cancellationToken);
             await _producerRepository.AddAsync(producer, cancellationToken);
 
-            // két bejegyzés: a fiók és az árus-profil; a végrehajtó maga az új felhasználó
             await _audit.RecordCreatedAsync(_currentUser, "UserRegistered", "User", () => user.Id,
                 new { user.LastName, user.FirstName, user.Email, user.PhoneNumber, user.Role }, actorId: () => user.Id, cancellationToken: cancellationToken);
             await _audit.RecordCreatedAsync(_currentUser, "ProducerRegistered", "Producer", () => producer.Id,

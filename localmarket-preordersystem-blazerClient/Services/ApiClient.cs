@@ -7,10 +7,6 @@ using localmarket_preordersystem.Models;
 
 namespace localmarket_preordersystem.Services;
 
-/// <summary>
-/// Az egyetlen hely, ahol HTTP-hívás történik. Felel a Bearer fejlécért, és a hibákat (400/401/403/404/409/5xx,
-/// hálózat, időtúllépés) egységes <see cref="ApiProblem"/>-mé alakítja. 401-nél kijelentkeztet.
-/// </summary>
 public sealed class ApiClient(HttpClient http, AuthStateService auth)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -23,13 +19,8 @@ public sealed class ApiClient(HttpClient http, AuthStateService auth)
     public Task<ApiResult<T>> PutAsync<T>(string url, object? body, CancellationToken ct = default) => SendAsync<T>(HttpMethod.Put, url, body, ct);
     public Task<ApiResult<T>> DeleteAsync<T>(string url, CancellationToken ct = default) => SendAsync<T>(HttpMethod.Delete, url, null, ct);
 
-    /// <summary>A szerver által megengedett legnagyobb oldalméret (PageRequest.PageSize: 1..100).</summary>
     private const int MaxPageSize = 100;
 
-    /// <summary>
-    /// Lapozott végpont (<c>{ items, total, page, pageSize, totalPages }</c>) összes oldalának lekérése,
-    /// egyetlen listává összefűzve: a felület a teljes listát jeleníti meg.
-    /// </summary>
     public async Task<ApiResult<IReadOnlyList<T>>> GetAllPagesAsync<T>(string url, CancellationToken ct = default)
     {
         var separator = url.Contains('?') ? '&' : '?';
@@ -44,7 +35,6 @@ public sealed class ApiClient(HttpClient http, AuthStateService auth)
         }
     }
 
-    /// <summary>Fájl feltöltése multipart/form-data kérésben (pl. termékkép), "file" mezőnévvel.</summary>
     public async Task<ApiResult<T>> PutFileAsync<T>(string url, string fileName, string contentType, byte[] content, CancellationToken ct = default)
     {
         try
@@ -82,7 +72,6 @@ public sealed class ApiClient(HttpClient http, AuthStateService auth)
         }
     }
 
-    /// <summary>Fájl (export) letöltése bájtokként.</summary>
     public async Task<ApiResult<DownloadedFile>> GetFileAsync(string url, CancellationToken ct = default)
     {
         try

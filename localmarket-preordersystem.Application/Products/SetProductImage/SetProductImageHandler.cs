@@ -7,10 +7,6 @@ namespace localmarket_preordersystem.Application.Products.SetProductImage
 {
     public sealed record SetProductImageCommand(int ProductId, byte[] Content);
 
-    /// <summary>
-    /// Termékkép feltöltése / cseréje — csak a saját termékhez. A típust a fájl tartalma dönti el
-    /// (JPEG, PNG, WebP), a méret legfeljebb 2 MB. A korábbi kép törlődik.
-    /// </summary>
     public sealed class SetProductImageHandler(
         IProductRepository products,
         IImageStorage images,
@@ -30,7 +26,7 @@ namespace localmarket_preordersystem.Application.Products.SetProductImage
                     $"A kép legfeljebb {ProductImages.MaxBytes / (1024 * 1024)} MB lehet.")
                 .ThrowIfInvalid();
 
-            var content = command.Content ?? Array.Empty<byte>(); // a validáció után sosem üres
+            var content = command.Content ?? Array.Empty<byte>();
             var extension = ProductImages.DetectExtension(content)
                 ?? throw new ValidationException(new Dictionary<string, string[]>
                 {
@@ -45,7 +41,6 @@ namespace localmarket_preordersystem.Application.Products.SetProductImage
             var previous = product.ImageFileName;
             var fileName = await images.SaveAsync(content, extension, ct);
             product.SetImage(fileName);
-            // a fájlnév generált, a piacvezetőnek nem mond semmit: azt naplózzuk, volt-e már kép (csere vagy új)
             await audit.RecordAsync(currentUser, "ProductImageSet", "Product", product.Id,
                 new { HasImage = previous is not null }, new { HasImage = true }, ct);
 
@@ -55,7 +50,6 @@ namespace localmarket_preordersystem.Application.Products.SetProductImage
             }
             catch
             {
-                // sikertelen mentésnél ne maradjon árva fájl
                 await images.DeleteAsync(fileName, CancellationToken.None);
                 throw;
             }

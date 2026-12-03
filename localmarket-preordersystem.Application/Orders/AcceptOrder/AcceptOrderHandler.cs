@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.AcceptOrder
 {
     public sealed record AcceptOrderCommand(int OrderId);
 
-    /// <summary>Az árus teljes egészében elfogadja a saját rendelését.</summary>
     public sealed class AcceptOrderHandler(IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<OrderDto> HandleAsync(AcceptOrderCommand command, CancellationToken ct = default)

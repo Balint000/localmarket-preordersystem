@@ -36,7 +36,6 @@
 @code {
     protected override void OnInitialized() => Auth.SessionExpired += OnSessionExpired;
 
-    // lejárt vagy érvénytelen token: értesítés és vissza a bejelentkezéshez
     private void OnSessionExpired() => _ = InvokeAsync(() =>
     {
         Toasts.Error("A munkamenet lejárt, jelentkezz be újra.");

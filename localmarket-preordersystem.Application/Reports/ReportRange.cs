@@ -2,7 +2,6 @@
 
 namespace localmarket_preordersystem.Application.Reports
 {
-    /// <summary>Közös időszak-feloldás: alapértelmezés az elmúlt 30 nap; a vég a nap végéig tart.</summary>
     internal static class ReportRange
     {
         public static (DateTime From, DateTime To) Resolve(DateTime? from, DateTime? to, TimeProvider time)

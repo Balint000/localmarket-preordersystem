@@ -3,15 +3,8 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Domain.Entity
 {
-    /// <summary>
-    /// Egy vevő egy árusnál leadott rendelése egy átvételi idősávra. A többárusos kosárból
-    /// árusonként egy Order lesz. Készletet és idősáv-helyet a leadáskor foglal (all-or-nothing).
-    /// </summary>
     public class Order
     {
-        // Vita: átvétel / „nem jött el” után bármikor, illetve elfogadott, de lezáratlan rendelésnél az átvételi
-        // idősáv vége után (pl. az árus nem adta ki és nem is jelölte). Átadás előtt nem nyitható, így a vita
-        // lezárása sem hagyhat élő (jövőbeli) foglalást: a lejárt idősáv foglalása már nem számít.
         private static readonly Dictionary<OrderStatus, OrderStatus[]> AllowedTransitions = new()
         {
             [OrderStatus.Pending] = [OrderStatus.Accepted, OrderStatus.PartiallyFulfilled, OrderStatus.Rejected, OrderStatus.Cancelled, OrderStatus.Expired],
@@ -47,19 +40,13 @@ namespace localmarket_preordersystem.Domain.Entity
 
         public decimal TotalAmount => _items.Sum(i => i.Total);
 
-        /// <summary>Foglal-e a rendelés készletet/idősáv-helyet (a lezáratlan, aktív állapotok).</summary>
         public bool HoldsReservations =>
             Status is OrderStatus.Pending or OrderStatus.Accepted or OrderStatus.PartiallyFulfilled or OrderStatus.Ready;
 
         private Order()
         {
-            // EF Core-nak kell
         }
 
-        /// <summary>
-        /// Rendelés leadása: lefoglalja az idősáv egy helyét és a tételek készletét. Bármelyik
-        /// invariáns sérülésekor DomainException; a hívó nem menti a részleges állapotot.
-        /// </summary>
         public static Order Place(User customer, PickupSlot slot, IEnumerable<(Product Product, decimal Quantity)> lines, DateTime now)
         {
             ArgumentNullException.ThrowIfNull(customer);
@@ -78,8 +65,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 ProducerId = slot.ProducerId,
                 PickupSlotId = slot.Id,
                 PickupSlot = slot,
-                // A `now` helyi idő (az idősáv helyi dátumához/időpontjához hasonlítjuk); az adatbázisba
-                // (timestamptz) csak UTC kerülhet, ahogy a többi entitásnál is.
                 CreatedAt = DateTime.UtcNow,
                 Status = OrderStatus.Pending
             };
@@ -102,7 +87,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return order;
         }
 
-        /// <summary>A jelenleg lefoglalva tartott tételek (felszabadításhoz).</summary>
         public IReadOnlyList<ReservedItem> GetHeldReservations() =>
             HoldsReservations
                 ? _items.Where(i => i.FulfilledQuantity > 0).Select(i => new ReservedItem(i.ProductId, i.FulfilledQuantity)).ToList()
@@ -115,7 +99,6 @@ namespace localmarket_preordersystem.Domain.Entity
             Payment = Payment.Create(this, TotalAmount, method);
         }
 
-        /// <summary>Teljes elfogadás: minden tétel a rendelt mennyiségben teljesül. Lejárt idősávra már nem.</summary>
         public void Accept(DateTime now)
         {
             EnsurePickupNotEnded(now, "Lejárt átvételi időpontú rendelés már nem fogadható el.");
@@ -124,10 +107,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 item.SetFulfilled(item.Quantity);
         }
 
-        /// <summary>
-        /// Részleges teljesítés: tételenként a vállalt mennyiség (hiányzó tétel = 0).
-        /// Visszaadja a felszabadítandó különbözetet.
-        /// </summary>
         public IReadOnlyList<ReservedItem> AcceptPartially(IReadOnlyDictionary<int, decimal> fulfilledByProductId, DateTime now)
         {
             ArgumentNullException.ThrowIfNull(fulfilledByProductId);
@@ -138,7 +117,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 if (_items.All(i => i.ProductId != key))
                     throw new DomainException("A megadott termék nem szerepel a rendelésben.");
 
-            // előbb csak ellenőrzünk, hogy hibánál ne maradjon félig módosított tétel
             var plan = _items
                 .Select(i => (Item: i, Fulfilled: fulfilledByProductId.TryGetValue(i.ProductId, out var f) ? f : 0m))
                 .ToList();
@@ -174,10 +152,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return held;
         }
 
-        /// <summary>
-        /// Vevői lemondás. A még el nem fogadott rendelés az idősáv kezdetéig mondható le; az elfogadott
-        /// (az árus már készül rá) csak a lemondási határidőig: az idősáv kezdete előtt <paramref name="cutoff"/>-fal.
-        /// </summary>
         public IReadOnlyList<ReservedItem> CancelByCustomer(DateTime now, TimeSpan cutoff)
         {
             EnsureNotDisputed();
@@ -191,10 +165,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return CancelCore();
         }
 
-        /// <summary>
-        /// Az árus vagy a piacvezető lemondja az aktív rendelést (pl. elfagyott a termés, elmarad a piacnap).
-        /// Indoklás kötelező, a vevő látja. Az idősáv vége után már nem: ott átvétel / nem átvétel / vita a lezárás.
-        /// </summary>
         public IReadOnlyList<ReservedItem> CancelBySeller(DateTime now, string reason)
         {
             if (string.IsNullOrWhiteSpace(reason))
@@ -207,9 +177,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return held;
         }
 
-        /// <summary>
-        /// Automatikus lezárás: az árus az idősáv végéig nem válaszolt a függő rendelésre. A foglalás felszabadul.
-        /// </summary>
         public IReadOnlyList<ReservedItem> Expire(DateTime now)
         {
             if (Status != OrderStatus.Pending)
@@ -237,7 +204,6 @@ namespace localmarket_preordersystem.Domain.Entity
             Transition(OrderStatus.Ready);
         }
 
-        /// <summary>Átadás rögzítése: legkorábban az átvétel napján (előre, véletlenül ne lehessen lezárni).</summary>
         public void MarkPickedUp(DateTime now)
         {
             EnsureNotDisputed();
@@ -249,7 +215,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 Payment.MarkCompleted();
         }
 
-        /// <summary>„Nem jött el”: csak az átvételi idősáv vége után (addig a vevő még megérkezhet).</summary>
         public void MarkNotPickedUp(DateTime now)
         {
             EnsureCanMoveTo(OrderStatus.NotPickedUp);
@@ -269,19 +234,16 @@ namespace localmarket_preordersystem.Domain.Entity
             DisputeNote = note.Trim();
         }
 
-        /// <summary>Piacvezetői döntés: a vitatott rendelés átvettnek számít.</summary>
         public void ResolveDisputeAsPickedUp(string note)
         {
             if (Status != OrderStatus.Disputed)
                 throw new DomainException("Csak vitatott rendelés zárható le.");
             Transition(OrderStatus.PickedUp);
             DisputeNote = AppendNote(note);
-            // a függőben maradt fizetés az átvétellel teljesítettnek számít (mint a MarkPickedUp-nál)
             if (Payment is { Status: PaymentStatus.Pending })
                 Payment.MarkCompleted();
         }
 
-        /// <summary>Piacvezetői döntés: a vitatott rendelés lemondásra kerül.</summary>
         public void ResolveDisputeAsCancelled(string note)
         {
             if (Status != OrderStatus.Disputed)

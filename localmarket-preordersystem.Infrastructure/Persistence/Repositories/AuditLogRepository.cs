@@ -30,7 +30,6 @@ internal sealed class AuditLogRepository(MarketDbContext context) : IAuditLogRep
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        // Egy oldalnyi bejegyzéshez entitás-típusonként egy-egy kis lekérdezés tölti be a neveket (nincs N+1).
         var actorIds = logs.Where(l => l.UserId.HasValue).Select(l => l.UserId!.Value).Distinct().ToList();
         var actors = actorIds.Count == 0
             ? new Dictionary<int, AuditActor>()

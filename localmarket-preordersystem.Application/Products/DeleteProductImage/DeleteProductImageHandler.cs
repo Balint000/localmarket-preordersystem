@@ -6,7 +6,6 @@ namespace localmarket_preordersystem.Application.Products.DeleteProductImage
 {
     public sealed record DeleteProductImageCommand(int ProductId);
 
-    /// <summary>A termék képének eltávolítása — csak a saját termékről.</summary>
     public sealed class DeleteProductImageHandler(
         IProductRepository products,
         IImageStorage images,

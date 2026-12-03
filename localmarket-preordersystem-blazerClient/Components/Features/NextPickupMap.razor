@@ -1,4 +1,3 @@
-@* A vevő következő piacnapja: mely standoknál kell átvennie a rendeléseit (több árus = több kiemelt stand). *@
 @inject OrdersApi Orders
 @inject CatalogApi Catalog
 
@@ -38,7 +37,6 @@
         var mine = await Orders.MineAsync(null);
         if (!mine.IsSuccess) return;
 
-        // a legközelebbi piacnap közelgő átvételei (egy piacon), időrendben
         var upcoming = mine.Value!.Where(o => o.IsUpcoming && o.PickupDate.Date >= MarketClock.Now.Date && o.MarketId is not null).ToList();
         var first = upcoming.OrderBy(o => o.PickupDate).ThenBy(o => o.PickupStart).FirstOrDefault();
         if (first is null) return;

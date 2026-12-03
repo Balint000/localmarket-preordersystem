@@ -13,7 +13,6 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private Category()
         {
-            // EF Core-nak kell
         }
 
         public static Category Create(string name, string description)

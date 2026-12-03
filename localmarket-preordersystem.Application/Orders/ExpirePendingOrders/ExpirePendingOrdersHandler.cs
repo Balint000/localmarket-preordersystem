@@ -3,11 +3,7 @@ using localmarket_preordersystem.Application.Common.Interfaces;
 
 namespace localmarket_preordersystem.Application.Orders.ExpirePendingOrders
 {
-    /// <summary>
-    /// Rendszerfeladat (háttérszolgáltatás hívja, nincs felhasználó): azokat a függő rendeléseket, amelyekre az
-    /// árus az átvételi idősáv végéig nem válaszolt, „lejárt” állapotba teszi, és felszabadítja a foglalásukat.
-    /// Egy hívás legfeljebb <c>batchSize</c> rendelést zár le; a többit a következő futás veszi fel.
-    /// </summary>
+    // Háttérszolgáltatás hívja, felhasználó nélkül.
     public sealed class ExpirePendingOrdersHandler(
         IOrderRepository orders,
         IProductRepository products,

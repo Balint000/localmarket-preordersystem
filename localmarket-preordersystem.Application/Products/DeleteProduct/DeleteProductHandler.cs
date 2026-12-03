@@ -6,24 +6,10 @@ using localmarket_preordersystem.Application.Orders;
 
 namespace localmarket_preordersystem.Application.Products.DeleteProduct
 {
-    /// <param name="Reason">Piacvezetőnél kötelező, ha a terméknek aktív rendelése van: a lemondott rendeléseknél a vevő ezt látja.</param>
     public sealed record DeleteProductCommand(int ProductId, string? Reason = null);
 
-    /// <param name="Archived">true: a terméknek volt rendelése, ezért archiválva lett (a kínálatból eltűnik, az előzmény megmarad); false: fizikailag törölve.</param>
-    /// <param name="CancelledOrderIds">A törlés miatt lemondott aktív rendelések.</param>
-    /// <param name="UntouchedOrderIds">Aktív állapotú, de már lejárt idősávú rendelések: ezeket nem mondtuk le (átvétel / nem jött el / vita zárja).</param>
     public sealed record DeleteProductResultDto(int ProductId, bool Archived, IReadOnlyList<int> CancelledOrderIds, IReadOnlyList<int> UntouchedOrderIds);
 
-    /// <summary>
-    /// Termék törlése.
-    /// <list type="bullet">
-    /// <item>Árus: csak a saját termékét, és csak ha nincs rá aktív (függő/elfogadott/átvehető) rendelés.</item>
-    /// <item>Piacvezető: bármelyik terméket; az aktív rendeléseket (amelyek idősávja még nem járt le) indoklással
-    /// lemondja, a készletet és az idősáv-helyet felszabadítja.</item>
-    /// </list>
-    /// Rendelési előzmény esetén a termék archiválódik (soft delete), különben fizikailag törlődik a képével együtt.
-    /// A vevők kosaraiból mindkét esetben kikerül.
-    /// </summary>
     public sealed class DeleteProductHandler(
         IProductRepository products,
         IOrderRepository orders,

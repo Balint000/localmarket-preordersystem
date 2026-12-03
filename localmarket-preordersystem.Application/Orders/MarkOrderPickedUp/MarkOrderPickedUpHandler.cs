@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.MarkOrderPickedUp
 {
     public sealed record MarkOrderPickedUpCommand(int OrderId);
 
-    /// <summary>Az árus rögzíti az átvételt (a függő fizetés teljesítettnek számít).</summary>
     public sealed class MarkOrderPickedUpHandler(IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<OrderDto> HandleAsync(MarkOrderPickedUpCommand command, CancellationToken ct = default)

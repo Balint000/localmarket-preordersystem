@@ -223,11 +223,10 @@
         var result = await Catalog.ProductAsync(Id);
         if (result.IsSuccess) _product = result.Value; else { _product = null; _problem = result.Problem; }
         _loading = false;
-        if (_product?.NextStock is { } st) _quantity = Math.Max(Step(st), 1m); // kg/l: 1, g: 100, darab: 1
+        if (_product?.NextStock is { } st) _quantity = Math.Max(Step(st), 1m);
         if (_product is not null) await LoadExtrasAsync(_product);
     }
 
-    // kiegészítő információk: hiba esetén egyszerűen kimaradnak, a termék megrendelhetőségét nem érintik
     private async Task LoadExtrasAsync(ProductInfo product)
     {
         _producer = null; _market = null; _weather = null; _slots = []; _layout = null;
@@ -259,8 +258,6 @@
         return null;
     }
 
-    // A rendelési léptéket a backend adja (Domain: UnitsExtensions.OrderStep): kg/l 0,5-ösével, dkg 10-esével,
-    // g/ml 100-asával, darabos egészenként. A legkisebb rendelhető mennyiség maga a lépték.
     private static decimal Step(ProductStockInfo s) => s.OrderStep > 0 ? s.OrderStep : 1m;
     private static decimal MinQty(ProductStockInfo s) => Step(s);
 

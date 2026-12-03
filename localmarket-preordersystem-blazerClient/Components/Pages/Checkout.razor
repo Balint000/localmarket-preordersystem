@@ -187,7 +187,7 @@
 
         _problem = result.Problem;
         if (result.Problem!.Kind is ApiFailure.Conflict or ApiFailure.BadRequest or ApiFailure.Validation)
-            await LoadAsync(); // a kosár/foglaltság közben megváltozhatott
+            await LoadAsync();
         _busy = false;
     }
 }

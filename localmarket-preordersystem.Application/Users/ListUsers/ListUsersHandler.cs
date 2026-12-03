@@ -6,7 +6,6 @@ namespace localmarket_preordersystem.Application.Users.ListUsers
 {
     public sealed record ListUsersQuery(Role? Role = null, bool? IsActive = null, string? Search = null);
 
-    /// <summary>Felhasználók listázása (szerepkör / aktivitás / név- vagy e-mail-részlet szerint). Csak piacvezető.</summary>
     public sealed class ListUsersHandler(IUserRepository users, ICurrentUserService currentUser)
     {
         public async Task<IReadOnlyList<UserDto>> HandleAsync(ListUsersQuery query, CancellationToken ct = default)

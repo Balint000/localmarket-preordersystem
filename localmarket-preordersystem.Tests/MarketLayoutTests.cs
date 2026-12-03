@@ -9,7 +9,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Tests;
 
-/// <summary>Piac-elrendezés (felülnézeti rács) és fix standkiosztás.</summary>
 public class MarketLayoutRuleTests
 {
     [Fact]
@@ -118,16 +117,16 @@ public class StallAssignmentHandlerTests
         var (market, a, b) = Setup();
         a.AssignStall(3);
         b.AssignStall(1);
-        var c = Producer.Register(market, "Cékla Kft.", 1).WithId(12); // régi, ütköző adat: neki is az 1-es
+        var c = Producer.Register(market, "Cékla Kft.", 1).WithId(12);
         c.Approve(); c.MarketId = 1;
 
         var handler = new UpdateMarketLayoutHandler(new FakeMarketRepository(market), new FakeProducerRepository(a, b, c),
             new FakeAuditLog(), new FakeUnitOfWork(), new FakeCurrentUser(1, Role.Admin));
         var dto = await handler.HandleAsync(new UpdateMarketLayoutCommand(1, 8, 5, [new StallInput(1, 0, 0), new StallInput(2, 2, 0)]));
 
-        Assert.Equal(0, a.StallNumber);   // a 3-as stand megszűnt
-        Assert.Equal(1, b.StallNumber);   // a korábban regisztrált megtartja az 1-est
-        Assert.Equal(0, c.StallNumber);   // az ütköző második kiosztás törlődik
+        Assert.Equal(0, a.StallNumber);
+        Assert.Equal(1, b.StallNumber);
+        Assert.Equal(0, c.StallNumber);
         Assert.Equal(new[] { 10, 12 }, dto.UnassignedProducers.Select(u => u.ProducerId).OrderBy(i => i));
         Assert.Equal("Bab Bt.", dto.Stalls.Single(s => s.Number == 1).ProducerName);
     }

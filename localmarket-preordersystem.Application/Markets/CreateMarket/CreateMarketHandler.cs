@@ -7,7 +7,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Markets.CreateMarket
 {
-    /// <summary>Új piac felvétele. Csak piacvezető.</summary>
     public sealed class CreateMarketHandler(IMarketRepository markets, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<MarketDto> HandleAsync(CreateMarketCommand command, CancellationToken ct = default)

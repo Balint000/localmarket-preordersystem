@@ -3,7 +3,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Products.SetWeeklyStock
 {
-    /// <summary>A megadott dátumot tartalmazó hét heti kínálata (mennyiség, mértékegység, ár). Létrehoz vagy módosít.</summary>
     public sealed record SetWeeklyStockCommand(int ProductId, DateTime WeekDate, decimal Quantity, Units Unit, decimal UnitPrice);
 
     public static class SetWeeklyStockValidator

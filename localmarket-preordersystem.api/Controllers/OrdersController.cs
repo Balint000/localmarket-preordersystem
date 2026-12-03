@@ -27,7 +27,6 @@ namespace localmarket_preordersystem.api.Controllers;
 [Route("api/orders")]
 public class OrdersController : ControllerBase
 {
-    // FE: send one pickup slot per producer in the cart; show 409 as "stock changed, reload cart".
     [HttpPost]
     [Authorize(Policy = Policies.Customer)]
     public async Task<IActionResult> Place(PlaceOrderCommand command, PlaceOrderHandler handler, CancellationToken ct)
@@ -52,7 +51,6 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> Get(int id, GetOrderHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(id, ct));
 
-    // Vevő (saját, lemondási határidőig), árus (saját, indoklással), piacvezető (bármelyik, indoklással).
     [HttpPost("{id:int}/cancel")]
     public async Task<IActionResult> Cancel(int id, [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] CancelRequest? body, CancelOrderHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new CancelOrderCommand(id, body?.Reason), ct));
@@ -87,7 +85,6 @@ public class OrdersController : ControllerBase
     public async Task<IActionResult> NotPickedUp(int id, MarkOrderNotPickedUpHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new MarkOrderNotPickedUpCommand(id), ct));
 
-    // a vevő és az érintett árus is vitathatja, a piacvezető dönt (resolve-dispute)
     [HttpPost("{id:int}/dispute")]
     [Authorize(Policy = Policies.CustomerOrProducer)]
     public async Task<IActionResult> Dispute(int id, NoteRequest body, DisputeOrderHandler handler, CancellationToken ct)

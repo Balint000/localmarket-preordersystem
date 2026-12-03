@@ -5,18 +5,10 @@ using localmarket_preordersystem.Domain.Entity;
 
 namespace localmarket_preordersystem.Application.Audit.ListAuditLogs;
 
-/// <summary>A bejegyzést végző felhasználó (név, e-mail, szerepkör) — a kliensnek nem kell külön feloldania az azonosítót.</summary>
 public sealed record AuditActorDto(int Id, string Name, string Email, string Role);
 
-/// <summary>
-/// Egy mező a naplóbejegyzésben: <see cref="Old"/> → <see cref="New"/>. Létrehozásnál csak új, törlésnél csak régi érték van.
-/// <see cref="Changed"/> hamis, ha a mező mindkét oldalon azonos (régi, teljes pillanatképes bejegyzéseknél); a felület elrejtheti.
-/// </summary>
 public sealed record AuditChangeDto(string Field, string? Old, string? New, bool Changed);
 
-/// <param name="Actor">Null, ha rendszerfolyamat végezte, vagy a felhasználó azóta törlődött.</param>
-/// <param name="EntityLabel">Az érintett entitás olvasható neve (pl. termék- vagy árusnév); törölt entitásnál a naplózott névből.</param>
-/// <param name="Changes">Mezőnkénti, olvasható változáslista (régi → új); az OldValue/NewValue a nyers JSON.</param>
 public sealed record AuditLogDto(
     int Id, int? UserId, string Action, string EntityName, int EntityId,
     string? OldValue, string? NewValue, DateTime CreatedAt,
@@ -38,16 +30,11 @@ public sealed record AuditLogDto(
     }
 }
 
-/// <summary>
-/// A naplózott JSON pillanatképekből olvasható mezőlista. Beágyazott objektumoknál pontozott mezőnevet ad
-/// (pl. "Layout.Columns"), egyszerű tömböket pontosvesszővel fűz össze. Hibás JSON esetén üres listát ad — a nyers érték
-/// ilyenkor is elérhető marad.
-/// </summary>
 public static class AuditChangeParser
 {
     private const int MaxDepth = 3;
 
-    /// <summary>Tömbelemek elválasztója. Nem vessző, mert a magyar tizedesjel is az ("1,5 kg").</summary>
+    // Nem vessző, mert az a tizedesjel.
     public const string ListSeparator = "; ";
 
     public static IReadOnlyList<AuditChangeDto> Parse(string? oldJson, string? newJson)
@@ -61,14 +48,12 @@ public static class AuditChangeParser
         {
             var hasOld = oldFields.TryGetValue(key, out var o);
             var hasNew = newFields.TryGetValue(key, out var n);
-            // csak a mindkét oldalon azonos értékű mező "változatlan" (régi, teljes pillanatképes bejegyzéseknél fordul elő)
             var changed = !(hasOld && hasNew && string.Equals(o, n, StringComparison.Ordinal));
             result.Add(new AuditChangeDto(key, hasOld ? o : null, hasNew ? n : null, changed));
         }
         return result;
     }
 
-    /// <summary>A pillanatkép "Name" mezője (törölt entitás nevének megőrzéséhez).</summary>
     public static string? NameFrom(string? json)
     {
         var fields = Flatten(json);
@@ -89,7 +74,6 @@ public static class AuditChangeParser
         }
         catch (JsonException)
         {
-            // hibás/régi formátum: a nyers JSON-t a DTO továbbra is tartalmazza
         }
         return result;
     }

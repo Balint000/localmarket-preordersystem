@@ -13,7 +13,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Tests;
 
-/// <summary>Az auditnapló teljessége (mezőszintű változások) és olvashatósága (végrehajtó, név, változáslista).</summary>
 public class AuditLogTests
 {
     private sealed class PlainHasher : IPasswordHasher
@@ -24,8 +23,6 @@ public class AuditLogTests
 
     private static User Member(int id, string phone = "+36301234567")
         => User.Register("Anna", "Kiss", $"anna{id}@example.com", "hashed:RegiJelszo1", Role.Producer, phone).WithId(id);
-
-    // ---- mezőszintű különbség ----
 
     [Fact]
     public void Between_records_only_changed_fields()
@@ -42,8 +39,6 @@ public class AuditLogTests
     [Fact]
     public void Between_without_difference_has_no_changes()
         => Assert.False(AuditChanges.Between(new { A = 1 }, new { A = 1 }).HasChanges);
-
-    // ---- eddig hiányzó naplózások ----
 
     [Fact]
     public async Task Profile_update_logs_only_the_changed_phone_number()
@@ -112,7 +107,6 @@ public class AuditLogTests
         Assert.True(log.IsPending());
         Assert.DoesNotContain("Jelszo12345", log.NewValue);
 
-        // a perzisztencia-réteg a mentés után az adatbázis által kiosztott azonosítót írja be
         (await users.GetByEmailAsync("uj@example.com"))!.WithId(42);
         Assert.True(log.ResolvePending());
         Assert.Equal((42, 42), (log.EntityId, log.UserId!.Value));
@@ -131,8 +125,6 @@ public class AuditLogTests
         Assert.Equal(("ClosesAt", "13:00:00", "14:00:00"), (change.Field, change.Old, change.New));
     }
 
-    // ---- olvasható lista ----
-
     [Fact]
     public async Task List_returns_actor_label_and_readable_changes()
     {
@@ -144,7 +136,7 @@ public class AuditLogTests
         var dto = Assert.Single((await handler.HandleAsync(new ListAuditLogsQuery(null, null))).Items);
 
         Assert.Equal(new AuditActorDto(1, "Nagy Piroska", "admin@example.com", "Admin"), dto.Actor);
-        Assert.Equal("Pékáru", dto.EntityLabel); // a törölt kategória neve a naplózott pillanatképből
+        Assert.Equal("Pékáru", dto.EntityLabel);
         Assert.Contains(dto.Changes!, c => c is { Field: "Name", Old: "Pékáru", New: null });
     }
 

@@ -9,7 +9,6 @@ namespace localmarket_preordersystem.Infrastructure.Persistence.Repositories;
 
 internal sealed class ProductRepository(MarketDbContext context) : IProductRepository
 {
-    // a piac a heti kínálat rendelhetőségéhez kell (van-e még nyitvatartás a héten)
     private IQueryable<Product> WithDetails() => context.Products
         .Include(p => p.Producer).ThenInclude(pr => pr.Market)
         .Include(p => p.Categories)
@@ -29,7 +28,6 @@ internal sealed class ProductRepository(MarketDbContext context) : IProductRepos
 
     public async Task<IReadOnlyList<Product>> SearchAsync(ProductSearchCriteria criteria, CancellationToken cancellationToken = default)
     {
-        // Only products of approved producers are publicly searchable.
         var query = WithDetails().AsNoTracking()
             .Where(p => p.Producer.Status == ProducerStatus.Approved && !p.IsArchived);
 

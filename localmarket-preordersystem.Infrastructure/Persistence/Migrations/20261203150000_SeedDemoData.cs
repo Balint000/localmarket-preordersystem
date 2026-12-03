@@ -4,34 +4,18 @@
 
 namespace localmarket_preordersystem.Infrastructure.Persistence.Migrations
 {
-    /// <summary>
-    /// Bemutató adatok a (meglévő vagy üres) adatbázisba. Csak hozzáad: a meglévő felhasználókat, árusokat, termékeket
-    /// e-mail cím / név alapján felismeri és újrahasználja, nem írja felül; a stand csak akkor jár, ha szabad.
-    /// A dátumok a migráció futásának napjához igazodnak (Europe/Budapest): az elmúlt két piacnap lezárt rendelései
-    /// és a következő piacnap élő rendelései, a teljes, visszadátumozott auditnaplóval. A demó termékek heti
-    /// készletfoglalását és a demó idősávok foglaltságát a végén a rendelésekből számolja újra (domain-szabály szerint).
-    ///
-    /// Tartalom: 2 piac, 22 árus (20 jóváhagyott, 1 függő, 1 elutasított), 39 termék (12 képpel, a fájlokat az API
-    /// induláskor másolja a képtárba: DemoImages), 8 vevő, ~175 rendelés minden állapotban. Minden demófiók jelszava:
-    /// Customer123! (a vevo@localmarket.test-é is, ha a migráció hozza létre). A részletek: docs/DEMO_DATA.md.
-    /// A Down a demófiókokat és minden hozzájuk tartozó adatot töröl (a vevo@ fiók és a kategóriák megmaradnak).
-    /// </summary>
     public partial class SeedDemoData : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql(UpSql);
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.Sql(DownSql);
         }
 
-        // Generálva: az adatsorok (árusok, termékek, rendelések és azok állapotlépései) rögzítettek, a napok és az
-        // időpontok futáskor számolódnak. A jelszó-hash a PasswordHasher formátuma (PBKDF2-SHA256, 210 000 kör).
         private const string UpSql = """
 CREATE OR REPLACE FUNCTION pg_temp.demo_qty(v numeric) RETURNS text LANGUAGE sql IMMUTABLE AS
 $f$ SELECT replace(trim(trailing '.' FROM trim(trailing '0' FROM v::text)), '.', ',') $f$;
@@ -60,13 +44,9 @@ DECLARE
     v_items     jsonb;
     v_total     numeric;
 BEGIN
-    -- Bemutató adatok a meglévő adatbázishoz: csak hozzáad, a meglévő adatot nem módosítja (kivéve a demó
-    -- termékek heti készletének foglalását és a demó idősávok foglaltságát, amit a rendelésekből újraszámol).
-    -- A dátumok a futás napjához igazodnak: az elmúlt két piacnap (lezárt rendelések) és a következő.
 
     SELECT "Id" INTO v_admin FROM "Users" WHERE "Role" = 'Admin' ORDER BY "Id" LIMIT 1;
 
-    -- ---- piacok ----
     SELECT "Id" INTO v_m1 FROM "Markets" WHERE "Name" = 'Városi Termelői Piac' ORDER BY "Id" LIMIT 1;
     IF v_m1 IS NULL THEN
         SELECT "Id" INTO v_m1 FROM "Markets" WHERE "Name" <> 'Győri Termelői Piac' ORDER BY "Id" LIMIT 1;
@@ -83,7 +63,6 @@ BEGIN
         RETURNING "Id" INTO v_m2;
         v_m2_new := true;
     END IF;
-    -- az 1. piac napja: szombat, ha nyitva van akkor, különben az első nyitvatartási napja
     SELECT CASE WHEN 6 = ANY("OpeningDays") OR cardinality("OpeningDays") = 0 THEN 6 ELSE "OpeningDays"[1] END
       INTO v_dow1 FROM "Markets" WHERE "Id" = v_m1;
 
@@ -104,7 +83,6 @@ BEGIN
             '{"Name":"Győri Termelői Piac","Address":"Széchenyi tér 9.","OpeningDays":["Wednesday"],"OpensAt":"07:00:00","ClosesAt":"13:00:00","Latitude":47.6875,"Longitude":17.6504,"IsActive":true}');
     END IF;
 
-    -- ---- kategóriák ----
     FOR r IN SELECT * FROM (VALUES
 ('Zöldség', 'Friss, helyi zöldségek'),
 ('Gyümölcs', 'Szezonális gyümölcsök'),
@@ -129,7 +107,6 @@ BEGIN
         END IF;
     END LOOP;
 
-    -- ---- felhasználók (jelszó: Customer123!) ----
     CREATE TEMP TABLE demo_user (email text, first text, last text, phone text, role text, days int, market int, producer_name text) ON COMMIT DROP;
     INSERT INTO demo_user VALUES
 ('vevo@localmarket.test', 'Teszt', 'Vevő', '+3612345679', 'Customer', 34, 0, null),
@@ -173,7 +150,6 @@ BEGIN
         END IF;
     END LOOP;
 
-    -- ---- árusok (a meglévő árusprofilt megtartja; a standot csak akkor kapja meg, ha az szabad) ----
     CREATE TEMP TABLE demo_producer (email text, market int, name text, stall int, status text, reason text, idx int, id int) ON COMMIT DROP;
     INSERT INTO demo_producer (email, market, name, stall, status, reason, idx) VALUES
 ('kovacs.gazdasag@localmarket.test', 1, 'Kovács Gazdaság', 1, 'Approved', NULL, 0),
@@ -224,7 +200,6 @@ BEGIN
                 '{"Status":"Pending"}', jsonb_build_object('Status', 'Rejected', 'Reason', r.reason));
         END IF;
     END LOOP;
-    -- két, a naplóban is látható profilmódosítás (név- és telefonszám-változás)
     IF EXISTS (SELECT 1 FROM demo_created WHERE kind = 'producer' AND ref = 'varga.pekmuhely@localmarket.test') THEN
         INSERT INTO demo_log SELECT ((v_today - 31) + time '08:10') AT TIME ZONE v_tz, u."Id", 'ProducerUpdated', 'Producer', u."ProducerId",
             '{"Name":"Varga Pékség"}', '{"Name":"Varga Pékműhely"}' FROM "Users" u WHERE u."Email" = 'varga.pekmuhely@localmarket.test';
@@ -234,7 +209,6 @@ BEGIN
             '{"PhoneNumber":"+36 30 999 1234"}', jsonb_build_object('PhoneNumber', u."PhoneNumber") FROM "Users" u WHERE u."Email" = 'kovacs.gazdasag@localmarket.test';
     END IF;
 
-    -- ---- termékek, kategória, kép, heti kínálat ----
     CREATE TEMP TABLE demo_product (producer_email text, name text, descr text, category text, allergies int[], qty numeric, unit text, price numeric, image text, pidx int, id int) ON COMMIT DROP;
     INSERT INTO demo_product (producer_email, name, descr, category, allergies, qty, unit, price, image, pidx) VALUES
 ('kovacs.gazdasag@localmarket.test', 'Paradicsom', 'Fűtött fóliasátorból, fürtös', 'Zöldség', ARRAY[]::int[], 40, 'Kilogram', 1290, 'demo-paradicsom.webp', 0),
@@ -308,7 +282,6 @@ BEGIN
         END LOOP;
     END LOOP;
 
-    -- ---- átvételi idősávok: a jóváhagyott demó árusoknak piacnaponként 8–10 és 10–12 ----
     INSERT INTO "PickupSlots" ("BookedCount", "Capacity", "Date", "EndTime", "ProducerId", "StartTime")
     SELECT 0, 10, d.day, t.e, p.id, t.s
     FROM demo_producer p JOIN "Producers" x ON x."Id" = p.id AND x."Status" = 'Approved'
@@ -316,7 +289,6 @@ BEGIN
     CROSS JOIN (VALUES (time '08:00', time '10:00'), (time '10:00', time '12:00')) AS t(s, e)
     WHERE NOT EXISTS (SELECT 1 FROM "PickupSlots" ps WHERE ps."ProducerId" = p.id AND ps."Date" = d.day AND ps."StartTime" = t.s AND ps."EndTime" = t.e);
 
-    -- ---- rendelések: végső állapot, tételek, fizetés és a teljes állapottörténet a naplóban ----
     CREATE TEMP TABLE demo_order (key int, customer text, producer text, day_kind text, slot int, status text, method text, pay text, note text, reason text) ON COMMIT DROP;
     INSERT INTO demo_order VALUES
 (1, 'vevo@localmarket.test', 'kovacs.gazdasag@localmarket.test', 'p2', 0, 'PickedUp', 'Cash', 'Completed', NULL, NULL),
@@ -1361,7 +1333,6 @@ BEGIN
                                   AND ps."StartTime" = CASE o.slot WHEN 0 THEN time '08:00' ELSE time '10:00' END
                                   AND ps."EndTime" = CASE o.slot WHEN 0 THEN time '10:00' ELSE time '12:00' END
              ORDER BY o.key LOOP
-        -- a lépések időpontja: piacnaphoz képest (d) vagy a mostani időponthoz képest visszafelé (n)
         CREATE TEMP TABLE IF NOT EXISTS demo_ts (seq int, at timestamptz) ON COMMIT DROP;
         TRUNCATE demo_ts;
         INSERT INTO demo_ts
@@ -1411,8 +1382,6 @@ BEGIN
         END LOOP;
     END LOOP;
 
-    -- ---- foglaltság újraszámolása: a lefoglalt készlet és az idősáv-helyek a rendelésekből (domain-szabály szerint
-    --      a lemondott, elutasított és lejárt rendelés már nem foglal) ----
     UPDATE "ProductStocks" st SET "ReservedQuantity" = x.reserved, "Quantity" = greatest(st."Quantity", x.reserved)
     FROM (SELECT st2."Id", coalesce(sum(oi."FulfilledQuantity") FILTER (WHERE o."Status" NOT IN ('Cancelled', 'Rejected', 'Expired')), 0) AS reserved
           FROM "ProductStocks" st2
@@ -1431,14 +1400,12 @@ BEGIN
           GROUP BY ps2."Id") x
     WHERE ps."Id" = x."Id";
 
-    -- ---- kosár a bemutató vevőnek ----
     IF NOT EXISTS (SELECT 1 FROM "Carts" c JOIN "Users" u ON u."Id" = c."UserId" WHERE u."Email" = 'vevo@localmarket.test') THEN
         INSERT INTO "Carts" ("UserId") SELECT "Id" FROM "Users" WHERE "Email" = 'vevo@localmarket.test' RETURNING "Id" INTO v_id;
         INSERT INTO "CartItems" ("CartId", "ProductId", "Quantity", "UnitPriceSnapshot")
         SELECT v_id, dp.id, 1, dp.price FROM demo_product dp WHERE dp.name IN ('Kovászos kenyér', 'Szabad tartású tojás');
     END IF;
 
-    -- ---- utólagos állapotok: archivált termék (volt rendelése) és letiltott fiók ----
     FOR r IN SELECT dp.id, pu."Id" AS owner FROM demo_product dp JOIN "Users" pu ON pu."Email" = dp.producer_email
              WHERE dp.name = 'Körte' AND EXISTS (SELECT 1 FROM demo_created c WHERE c.kind = 'product' AND c.ref = dp.producer_email || '|Körte') LOOP
         UPDATE "Products" SET "IsArchived" = true WHERE "Id" = r.id;
@@ -1462,8 +1429,6 @@ DO $demo$
 DECLARE
     v_emails constant text[] := ARRAY['varga.anna@localmarket.test', 'szucs.bence@localmarket.test', 'tamas.zsofia@localmarket.test', 'molnar.kristof@localmarket.test', 'fodor.lilla@localmarket.test', 'kelemen.dora@localmarket.test', 'biro.gergely@localmarket.test', 'kovacs.gazdasag@localmarket.test', 'szabo.pekseg@localmarket.test', 'nagy.sajt@localmarket.test', 'toth.meheszet@localmarket.test', 'farkas.tanya@localmarket.test', 'horvath.gyumolcsos@localmarket.test', 'balogh.gomba@localmarket.test', 'lakatos.savanyusag@localmarket.test', 'pal.biokert@localmarket.test', 'varga.pekmuhely@localmarket.test', 'kiss.kecske@localmarket.test', 'fekete.halasto@localmarket.test', 'simon.szolo@localmarket.test', 'molnar.tanya@localmarket.test', 'papp.fuszerkert@localmarket.test', 'szucs.edesseg@localmarket.test', 'horvath.kezmuves@localmarket.test', 'gal.kerteszet@localmarket.test', 'olah.gyumolcs@localmarket.test', 'racz.zoldseg@localmarket.test', 'bakos.boraszat@localmarket.test', 'vass.kereskedes@localmarket.test'];
 BEGIN
-    -- A demó árusok és vevők adatainak törlése (a vevo@localmarket.test fiók megmarad, csak a demó rendelései
-    -- és a kosara törlődnek). A naplóból a hozzájuk tartozó bejegyzések is kikerülnek.
     CREATE TEMP TABLE demo_users ON COMMIT DROP AS SELECT "Id", "ProducerId" FROM "Users" WHERE "Email" = ANY(v_emails);
     CREATE TEMP TABLE demo_producers ON COMMIT DROP AS SELECT "ProducerId" AS id FROM demo_users WHERE "ProducerId" IS NOT NULL;
     CREATE TEMP TABLE demo_products ON COMMIT DROP AS SELECT "Id" AS id FROM "Products" WHERE "ProducerId" IN (SELECT id FROM demo_producers);
@@ -1479,7 +1444,6 @@ BEGIN
     DELETE FROM "CartItems" WHERE "ProductId" IN (SELECT id FROM demo_products);
     DELETE FROM "CartItems" WHERE "CartId" IN (SELECT c."Id" FROM "Carts" c JOIN "Users" u ON u."Id" = c."UserId" WHERE u."Email" = 'vevo@localmarket.test');
     DELETE FROM "Carts" WHERE "UserId" IN (SELECT "Id" FROM demo_users);
-    -- ha más (nem demó) rendelés is hivatkozik egy demó termékre, az árus és a terméke megmarad
     DELETE FROM "Products" p WHERE p."Id" IN (SELECT id FROM demo_products)
         AND NOT EXISTS (SELECT 1 FROM "OrderItems" oi WHERE oi."ProductId" = p."Id");
     DELETE FROM "PickupSlots" ps WHERE ps."ProducerId" IN (SELECT id FROM demo_producers)

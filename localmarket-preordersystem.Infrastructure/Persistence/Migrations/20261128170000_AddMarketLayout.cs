@@ -4,14 +4,8 @@
 
 namespace localmarket_preordersystem.Infrastructure.Persistence.Migrations
 {
-    /// <summary>
-    /// A piac felülnézeti elrendezése (standok a rácson) jsonb oszlopban. A meglévő piacok üres 12 × 8-as rácsot
-    /// kapnak. A korábban szabadon megadott, ütköző standszámokat (ugyanazon a piacon több árusnál) rendbe tesszük:
-    /// a legkorábban regisztrált árus megtartja, a többinél "nincs kiosztva" (0) lesz — a piacvezető osztja ki újra.
-    /// </summary>
     public partial class AddMarketLayout : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<string>(
@@ -28,7 +22,6 @@ WHERE p.""StallNumber"" > 0 AND EXISTS (
     WHERE o.""MarketId"" = p.""MarketId"" AND o.""StallNumber"" = p.""StallNumber"" AND o.""Id"" < p.""Id"");");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(name: "Layout", table: "Markets");

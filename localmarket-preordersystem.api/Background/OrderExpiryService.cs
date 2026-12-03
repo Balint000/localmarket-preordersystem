@@ -2,11 +2,6 @@ using localmarket_preordersystem.Application.Orders.ExpirePendingOrders;
 
 namespace localmarket_preordersystem.api.Background;
 
-/// <summary>
-/// Időszakosan lezárja azokat a függő rendeléseket, amelyekre az árus az átvételi idősáv végéig nem válaszolt
-/// (állapot: Expired), és visszaadja a foglalt készletet és idősáv-helyet. Gyakoriság: Orders:ExpiryCheckMinutes.
-/// Ha több API-példány fut, a párhuzamos futást a készlet/idősáv konkurenciatokenjei védik.
-/// </summary>
 public sealed class OrderExpiryService(IServiceScopeFactory scopes, IConfiguration configuration, ILogger<OrderExpiryService> logger)
     : BackgroundService
 {
@@ -33,11 +28,9 @@ public sealed class OrderExpiryService(IServiceScopeFactory scopes, IConfigurati
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            // leállás
         }
         catch (Exception ex)
         {
-            // pl. az adatbázis még nem elérhető vagy párhuzamos módosítás: a következő futás újrapróbálja
             logger.LogWarning(ex, "A függő rendelések lejáratása sikertelen, a következő futás újrapróbálja.");
         }
     }

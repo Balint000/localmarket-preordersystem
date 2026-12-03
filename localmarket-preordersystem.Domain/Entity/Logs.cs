@@ -6,30 +6,23 @@ namespace localmarket_preordersystem.Domain.Entity
     {
         public int Id { get; set; }
         public int? UserId { get; set; }
-        public string Action { get; set; } = string.Empty;      // pl. "OrderCancelled"
-        public string EntityName { get; set; } = string.Empty;  // pl. "Order"
+        public string Action { get; set; } = string.Empty;
+        public string EntityName { get; set; } = string.Empty;
         public int EntityId { get; set; }
-        public string? OldValue { get; set; }  // JSON snapshot
+        public string? OldValue { get; set; }
         public string? NewValue { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        // Új entitás naplózásakor az azonosító (és regisztrációnál a végrehajtó) csak a mentéskor születik meg.
-        // Ezek nem leképezett mezők: a perzisztencia-réteg az első mentés után feloldja őket (ResolvePending).
         private Func<int>? _pendingEntityId;
         private Func<int>? _pendingUserId;
 
         private Logs()
         {
-            // EF Core-nak kell
         }
 
-        /// <summary>Igaz, ha a bejegyzés még egy frissen létrehozott (azonosító nélküli) entitásra vár.</summary>
         public bool IsPending() => _pendingEntityId is not null || _pendingUserId is not null;
 
-        /// <summary>
-        /// A mentés után kiosztott azonosítók átvétele. Igazat ad, ha bármi változott. A feloldó megmarad,
-        /// így egy újrapróbált (visszagörgetett, majd újra futtatott) mentésnél is a friss azonosító kerül be.
-        /// </summary>
+        // A feloldó megmarad, hogy újrapróbált mentésnél is a friss azonosító kerüljön be.
         public bool ResolvePending()
         {
             var changed = false;
@@ -48,10 +41,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return changed;
         }
 
-        /// <summary>
-        /// Napló egy most létrehozott entitásról, amelynek az azonosítója a mentéskor születik meg.
-        /// A <paramref name="userId"/> helyett megadható egy szintén most létrejövő felhasználó (regisztráció).
-        /// </summary>
         public static Logs RecordPending(int? userId, Func<int>? pendingUserId, string action, string entityName, Func<int> entityId, string? oldValue, string? newValue)
         {
             ArgumentNullException.ThrowIfNull(entityId);

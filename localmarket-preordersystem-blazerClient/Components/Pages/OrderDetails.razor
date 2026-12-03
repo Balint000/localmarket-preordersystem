@@ -78,14 +78,12 @@
                 <div class="lm-card">
                     <div class="lm-card-title"><h2><Icon Name="info" />Részletek</h2></div>
                     <OrderInfoPanel Order="_order" />
-                    @* A lemondhatóságot a backend dönti el; a gomb csak az aktív (még le nem zárt) állapotokban jelenik meg. *@
                     @if (_order.Status is "Pending" or "Accepted" or "PartiallyFulfilled" or "Ready")
                     {
                         <hr class="my-3" />
                         <button type="button" class="btn btn-outline-danger w-100" @onclick="() => _confirmCancel = true"><Icon Name="x-circle" />Rendelés lemondása</button>
                         <p class="small text-muted mt-2 mb-0">Elfogadott rendelést legkésőbb 12 órával az átvételi időpont előtt mondhatsz le; utána jelezd az árusnak.</p>
                     }
-                    @* Vita csak lezárt átadás után nyitható (átvéve / nem átvett); a piacvezető dönt. *@
                     @if (CanDispute)
                     {
                         <hr class="my-3" />
@@ -120,8 +118,6 @@
     private string _disputeNote = string.Empty;
     private MarketLayoutInfo? _layout;
 
-    // Vita: átvétel / „nem jött el” után, vagy ha az átvételi idősáv lejárt, de az árus nem zárta le az átadást
-    // (pl. nem adta ki a rendelést). A piac helyi ideje számít; a végső döntést a backend hozza.
     private bool CanDispute => _order is { } o && (o.Status is "PickedUp" or "NotPickedUp"
         || (o.Status is "Accepted" or "PartiallyFulfilled" or "Ready" && MarketClock.Now >= o.PickupDate.Date.Add(o.PickupEnd.ToTimeSpan())));
 
@@ -134,7 +130,6 @@
         var result = await Api.GetAsync(Id);
         if (result.IsSuccess) _order = result.Value; else { _order = null; _problem = result.Problem; }
         _loading = false;
-        // a térkép kiegészítő: ha nem tölthető be, a stand száma akkor is látszik
         if (_order is { IsUpcoming: true, MarketId: int marketId, StallNumber: not null } && _layout?.MarketId != marketId)
         {
             var layout = await Catalog.MarketLayoutAsync(marketId);

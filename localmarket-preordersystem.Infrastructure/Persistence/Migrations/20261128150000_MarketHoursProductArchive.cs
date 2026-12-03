@@ -5,13 +5,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace localmarket_preordersystem.Infrastructure.Persistence.Migrations
 {
-    /// <summary>
-    /// A piac nyitvatartási órái (meglévő piacoknál 07:00–13:00), a termék archiválása (soft delete),
-    /// és a termék nevének egyedisége csak a nem archivált termékekre.
-    /// </summary>
     public partial class MarketHoursProductArchive : Migration
     {
-        /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.AddColumn<TimeOnly>(
@@ -47,7 +42,6 @@ namespace localmarket_preordersystem.Infrastructure.Persistence.Migrations
                 filter: "\"IsArchived\" = false");
         }
 
-        /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropIndex(

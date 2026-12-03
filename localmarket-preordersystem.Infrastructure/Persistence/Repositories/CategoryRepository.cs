@@ -25,7 +25,6 @@ internal sealed class CategoryRepository(MarketDbContext context) : ICategoryRep
 
     public Task<bool> NameExistsAsync(string name, int? excludeId = null, CancellationToken cancellationToken = default)
     {
-        // ILIKE escape-elt mintával: kis-nagybetűtől független, pontos egyezés
         var pattern = EscapeLike(name.Trim());
         return context.Categories.AnyAsync(
             c => EF.Functions.ILike(c.Name, pattern) && (excludeId == null || c.Id != excludeId),

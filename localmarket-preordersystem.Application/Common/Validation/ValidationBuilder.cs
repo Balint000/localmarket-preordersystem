@@ -3,7 +3,6 @@ using localmarket_preordersystem.Application.Common.Exceptions;
 
 namespace localmarket_preordersystem.Application.Common.Validation
 {
-    /// <summary>Kis, kézzel írt validációs segéd (nincs FluentValidation): hibákat gyűjt, a végén egyben dob.</summary>
     public sealed class ValidationBuilder
     {
         private static readonly Regex EmailPattern = new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled);

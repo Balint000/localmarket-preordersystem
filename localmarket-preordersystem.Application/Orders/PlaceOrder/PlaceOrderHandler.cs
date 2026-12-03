@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
 {
     public sealed record PickupChoice(int ProducerId, int PickupSlotId);
 
-    /// <summary>Checkout: a kosár minden árusához meg kell adni egy átvételi idősávot.</summary>
     public sealed record PlaceOrderCommand(PaymentMethod PaymentMethod, IReadOnlyList<PickupChoice> Pickups);
 
     public static class PlaceOrderValidator
@@ -23,10 +22,6 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
             .ThrowIfInvalid();
     }
 
-    /// <summary>
-    /// A többárusos kosárból árusonként egy rendelés lesz. Készlet- és idősáv-foglalás a leadáskor,
-    /// az egész egyetlen mentés (mindent vagy semmit): bármelyik árusnál elbukó szabály az egészet visszautasítja.
-    /// </summary>
     public sealed class PlaceOrderHandler(
         ICartRepository carts,
         IUserRepository users,
@@ -51,7 +46,6 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
             var customer = await users.GetByIdAsync(userId, ct) ?? throw new NotFoundException("A felhasználó nem található.");
             var now = time.GetLocalNow().DateTime;
 
-            // friss, követett termékek (készlet-módosításhoz), nem a kosárban lévő pillanatképek
             var loaded = (await products.GetByIdsAsync(cart.Items.Select(i => i.ProductId).Distinct(), ct)).ToDictionary(p => p.Id);
 
             var cartProducerIds = cart.Items.Select(i => i.Product.ProducerId).Distinct().ToList();
@@ -72,7 +66,6 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
             foreach (var group in cart.Items.GroupBy(i => i.Product.ProducerId))
             {
                 var choice = command.Pickups.Single(p => p.ProducerId == group.Key);
-                // az árus és a piac is betöltődik: foglaláskor újraellenőrizzük a nyitvatartást és a piac állapotát
                 var slot = await slots.GetForUpdateAsync(choice.PickupSlotId, ct)
                     ?? throw new NotFoundException($"Nem található átvételi időpont: {choice.PickupSlotId}.");
                 if (slot.ProducerId != group.Key)
@@ -97,7 +90,6 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
             foreach (var order in placed)
             {
                 await orders.AddAsync(order, ct);
-                // a napló a rendeléssel együtt, egy tranzakcióban kerül mentésre (az azonosítót a mentés tölti ki)
                 await audit.RecordCreatedAsync(currentUser, "OrderPlaced", "Order", () => order.Id,
                     OrderAudit.Placed(order, order.PickupSlot.Producer?.Name), cancellationToken: ct);
             }

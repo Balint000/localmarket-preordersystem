@@ -1,10 +1,5 @@
 namespace localmarket_preordersystem.api.Extensions;
 
-/// <summary>
-/// A SeedDemoData migráció termékei "demo-*.webp" nevű képekre hivatkoznak. A migráció csak az adatbázist éri el,
-/// ezért a képfájlokat az API induláskor másolja a képtárba (DemoData/images → ImageStorage:RootPath), ha még
-/// nincsenek ott. Meglévő fájlt nem ír felül; a feltöltött képek neve GUID, így ütközés nem lehet.
-/// </summary>
 public static class DemoImages
 {
     public static void CopyMissing(string imageRoot, ILogger logger)

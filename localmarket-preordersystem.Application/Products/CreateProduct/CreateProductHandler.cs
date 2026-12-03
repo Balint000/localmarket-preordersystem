@@ -9,7 +9,6 @@ using localmarket_preordersystem.Application.Categories;
 
 namespace localmarket_preordersystem.Application.Products.CreateProduct
 {
-    /// <summary>Új termék — csak jóváhagyott árus, és csak a saját nevében (a ProducerId a tokenből jön).</summary>
     public sealed class CreateProductHandler(
         IProductRepository products,
         IProducerRepository producers,

@@ -86,7 +86,6 @@
         var views = new List<MarketView>();
         foreach (var m in markets.Value!.Where(m => m.IsActive))
         {
-            // a térkép és az időjárás kiegészítő: hiba esetén egyszerűen kimarad
             var layout = await Catalog.MarketLayoutAsync(m.Id);
             var next = NextOpening(m);
             MarketWeatherInfo? weather = null;
@@ -101,7 +100,6 @@
         _loading = false;
     }
 
-    /// <summary>A következő piacnap (ma is, ha még nem zárt be), a piac helyi ideje szerint.</summary>
     private static DateTime? NextOpening(MarketInfo m)
     {
         var now = MarketClock.Now;

@@ -41,13 +41,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // megnyitáskor a fókusz a dialógusra kerül (billentyűzetes használat)
         if (Visible && !_wasVisible)
             await _dialog.FocusAsync();
         _wasVisible = Visible;
     }
 
-    // a háttérre kattintás a "Mégse" gombbal egyenértékű; űrlapos párbeszédnél nem, hogy a beírt szöveg ne vesszen el
     private async Task OnBackdropAsync()
     {
         if (!Busy && ChildContent is null) await OnCancel.InvokeAsync();
