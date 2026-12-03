@@ -28,7 +28,6 @@ public class CategoriesController : ControllerBase
     public async Task<IActionResult> Update(int id, CategoryRequest body, UpdateCategoryHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new UpdateCategoryCommand(id, body.Name, body.Description), ct));
 
-    // 409 if products still belong to the category.
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Policies.Manager)]
     public async Task<IActionResult> Delete(int id, DeleteCategoryHandler handler, CancellationToken ct)

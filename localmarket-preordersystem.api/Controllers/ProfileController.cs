@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace localmarket_preordersystem.api.Controllers;
 
-/// <summary>A bejelentkezett felhasználó saját profilja (bármely szerepkör).</summary>
 [ApiController]
 [Authorize]
 [Route("api/me")]
@@ -28,7 +27,6 @@ public class ProfileController : ControllerBase
         return NoContent();
     }
 
-    // Demó mód: e-mailes megerősítés nélkül, jelszóval védve.
     [HttpPut("email")]
     public async Task<IActionResult> ChangeEmail(ChangeMyEmailCommand command, ChangeMyEmailHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(command, ct));

@@ -7,7 +7,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Producers.UpdateMyProducer
 {
-    /// <param name="StallNumber">Elhagyható; a standot a piacvezető osztja ki, ezért csak a jelenlegi értékkel egyezhet.</param>
     public sealed record UpdateMyProducerCommand(string Name, int? StallNumber = null);
 
     public static class UpdateMyProducerValidator
@@ -18,7 +17,6 @@ namespace localmarket_preordersystem.Application.Producers.UpdateMyProducer
             .ThrowIfInvalid();
     }
 
-    /// <summary>Az árus a SAJÁT profilját szerkeszti (az azonosítót a tokenből kapjuk, nem a kérésből). A standot nem módosíthatja.</summary>
     public sealed class UpdateMyProducerHandler(IProducerRepository producers, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<ProducerDto> HandleAsync(UpdateMyProducerCommand command, CancellationToken ct = default)

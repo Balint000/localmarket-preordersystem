@@ -4,7 +4,6 @@ public enum ToastKind { Success, Error, Info }
 
 public sealed record Toast(Guid Id, ToastKind Kind, string Message);
 
-/// <summary>Értesítések (toast) egy körfolyamaton belül; a ToastHost komponens jeleníti meg.</summary>
 public sealed class ToastService
 {
     public event Action? Changed;

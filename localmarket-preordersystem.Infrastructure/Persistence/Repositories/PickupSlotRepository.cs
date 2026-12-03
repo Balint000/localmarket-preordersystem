@@ -17,7 +17,6 @@ internal sealed class PickupSlotRepository(MarketDbContext context) : IPickupSlo
 
     public async Task<IReadOnlyList<PickupSlot>> ListByProducerAsync(int producerId, DateTime? fromDate = null, CancellationToken cancellationToken = default)
     {
-        // az árus és a piac kell a foglalhatóság (nyitvatartás, aktív piac) kiszámításához
         var query = context.PickupSlots.AsNoTracking()
             .Include(s => s.Producer).ThenInclude(p => p.Market)
             .Where(s => s.ProducerId == producerId);

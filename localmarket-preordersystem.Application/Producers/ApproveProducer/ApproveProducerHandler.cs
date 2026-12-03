@@ -9,7 +9,6 @@ namespace localmarket_preordersystem.Application.Producers.ApproveProducer
 {
     public sealed record ApproveProducerCommand(int ProducerId);
 
-    /// <summary>Árus jóváhagyása — csak piacvezető. A jóváhagyás nélküli árus nem hirdethet terméket.</summary>
     public sealed class ApproveProducerHandler(IProducerRepository producers, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<ProducerDto> HandleAsync(ApproveProducerCommand command, CancellationToken ct = default)

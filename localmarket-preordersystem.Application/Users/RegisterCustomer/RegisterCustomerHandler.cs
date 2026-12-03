@@ -6,10 +6,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Users.RegisterCustomer
 {
-    /// <summary>
-    /// Vásárló regisztrációja. Nincs jóváhagyási folyamata (szemben a Producer
-    /// regisztrációval) — a Customer azonnal használható fiókkal jön létre.
-    /// </summary>
     public sealed class RegisterCustomerHandler
     {
         private readonly IUserRepository _userRepository;
@@ -44,7 +40,6 @@ namespace localmarket_preordersystem.Application.Users.RegisterCustomer
                 command.PhoneNumber);
 
             await _userRepository.AddAsync(user, cancellationToken);
-            // a végrehajtó maga az új felhasználó (az azonosítója a mentéskor születik meg)
             await _audit.RecordCreatedAsync(_currentUser, "UserRegistered", "User", () => user.Id,
                 new { user.LastName, user.FirstName, user.Email, user.PhoneNumber, user.Role }, actorId: () => user.Id, cancellationToken: cancellationToken);
             await _unitOfWork.SaveChangesAsync(cancellationToken);

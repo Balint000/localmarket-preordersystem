@@ -1,5 +1,4 @@
-﻿@* A szerver mezőnkénti validációs hibái (400) felsorolva. *@
-@if (Problem is { Errors.Count: > 0 })
+﻿@if (Problem is { Errors.Count: > 0 })
 {
     <ul class="lm-problem-list">
         @foreach (var (field, messages) in Problem.Errors)

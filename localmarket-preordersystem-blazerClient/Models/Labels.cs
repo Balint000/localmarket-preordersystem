@@ -1,6 +1,5 @@
 namespace localmarket_preordersystem.Models;
 
-/// <summary>Az API enum-neveinek magyar megjelenítése (csak megjelenítés, üzleti szabály nincs benne).</summary>
 public static class Labels
 {
     public static readonly string[] OrderStatuses =
@@ -26,7 +25,6 @@ public static class Labels
         _ => s
     };
 
-    /// <summary>CSS-osztály a státusz-jelvényhez (szín + szöveg együtt, nem csak szín).</summary>
     public static string OrderStatusClass(string s) => s switch
     {
         "Pending" => "badge-warn",
@@ -131,7 +129,6 @@ public static class Labels
         _ => "badge-muted"
     };
 
-    /// <summary>A termék színes "borítója" kategória alapján, hogy a kártyák ne legyenek egyformák (nincs képmező az API-ban).</summary>
     public static (string Emoji, string Css) CategoryLook(string? name)
     {
         var n = (name ?? "").ToLowerInvariant();
@@ -148,7 +145,6 @@ public static class Labels
     public static string Money(decimal v) => v.ToString("#,##0.##", Hu) + " Ft";
     public static string Qty(decimal v) => v.ToString("0.##", Hu);
 
-    // saját számformátum (tizedesvessző, szóközös ezres tagolás), hogy ne függjön az ICU/kultúra-adatoktól
     private static readonly System.Globalization.NumberFormatInfo Hu = new()
     {
         NumberDecimalSeparator = ",",
@@ -159,27 +155,22 @@ public static class Labels
     private static readonly string[] Months =
         ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
 
-    /// <summary>Emberi dátum: "november 28., szombat" (kultúra-adatoktól függetlenül).</summary>
     public static string DateLong(DateTime d) => $"{Months[d.Month - 1]} {d.Day}., {Day(d.DayOfWeek.ToString())}";
 
-    /// <summary>Rövid dátum: "nov. 28." – kártyákon, chipeken.</summary>
     public static string DateShort(DateTime d) => $"{Months[d.Month - 1][..3]}. {d.Day}.";
 
-    /// <summary>Relatív napnév, ha közel van: "ma", "holnap", különben a hét napja.</summary>
     public static string DayRelative(DateTime d)
     {
         var diff = (d.Date - DateTime.Today).Days;
         return diff switch { 0 => "ma", 1 => "holnap", _ => Day(d.DayOfWeek.ToString()) };
     }
 
-    /// <summary>A hét napjának egybetűs/kétbetűs rövidítése a nyitvatartás-sávhoz.</summary>
     public static string DayAbbr(string d) => d switch
     {
         "Monday" => "H", "Tuesday" => "K", "Wednesday" => "Sze", "Thursday" => "Cs",
         "Friday" => "P", "Saturday" => "Szo", "Sunday" => "V", _ => d
     };
 
-    /// <summary>Időjárás-ikon a leírás és a csapadék alapján (csak megjelenítés).</summary>
     public static string WeatherIcon(MarketWeatherInfo? w)
     {
         if (w is null) return "cloud";

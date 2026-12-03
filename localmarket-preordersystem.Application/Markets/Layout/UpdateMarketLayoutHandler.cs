@@ -8,11 +8,6 @@ namespace localmarket_preordersystem.Application.Markets.Layout
 {
     public sealed record UpdateMarketLayoutCommand(int MarketId, int Columns, int Rows, IReadOnlyList<StallInput> Stalls);
 
-    /// <summary>
-    /// A piac elrendezésének mentése (piacvezető). A standok a rácson belül, átfedés nélkül, egyedi számmal lehetnek.
-    /// Ha egy kiosztott stand megszűnik (vagy régi adatban két árus ugyanazt kapta), az árus kiosztás nélkül marad,
-    /// és a válasz felsorolja őket, hogy a piacvezető újra kioszthassa.
-    /// </summary>
     public sealed class UpdateMarketLayoutHandler(
         IMarketRepository markets,
         IProducerRepository producers,
@@ -46,7 +41,6 @@ namespace localmarket_preordersystem.Application.Markets.Layout
                 if (reason is null) continue;
                 p.UnassignStall();
                 unassigned.Add(new UnassignedProducerDto(p.Id, p.Name, number, reason));
-                // az árus saját előzményeiben is látszódjon, miért veszítette el a standját
                 await audit.RecordAsync(currentUser, "ProducerStallUnassigned", "Producer", p.Id,
                     new { StallNumber = number }, new { StallNumber = 0, Reason = reason }, ct);
             }

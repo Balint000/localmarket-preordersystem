@@ -6,11 +6,6 @@ using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 namespace localmarket_preordersystem.Services;
 
-/// <summary>
-/// Központi hitelesítési állapot. A JWT-t a böngészőben a Data Protection által titkosított
-/// ProtectedSessionStorage őrzi (frissítés után innen töltődik vissza), a körfolyamatban memóriában él.
-/// A jogosultságot a backend kényszeríti; a kliens csak a megjelenítéshez olvassa ki a token claim-jeit.
-/// </summary>
 public sealed class AuthStateService(ProtectedSessionStorage storage) : AuthenticationStateProvider
 {
     private const string StorageKey = "lm.auth";
@@ -42,7 +37,7 @@ public sealed class AuthStateService(ProtectedSessionStorage storage) : Authenti
         Apply(token, expiresAtUtc);
         _loaded = true;
         try { await storage.SetAsync(StorageKey, new StoredSession(token, expiresAtUtc)); }
-        catch (InvalidOperationException) { /* JS még nem elérhető: a memóriabeli állapot így is érvényes */ }
+        catch (InvalidOperationException) { }
         NotifyAuthenticationStateChanged(Task.FromResult(new AuthenticationState(BuildPrincipal())));
     }
 
@@ -69,7 +64,6 @@ public sealed class AuthStateService(ProtectedSessionStorage storage) : Authenti
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Security.Cryptography.CryptographicException)
         {
-            // JS még nem elérhető, vagy a tárolt adat nem olvasható (pl. újraindult a szerver): vendégként indulunk
             _loaded = ex is not InvalidOperationException;
         }
     }
@@ -102,7 +96,7 @@ public sealed class AuthStateService(ProtectedSessionStorage storage) : Authenti
         return new ClaimsPrincipal(new ClaimsIdentity(claims, "jwt"));
     }
 
-    /// <summary>A token payloadjának kiolvasása ALÁÍRÁS-ELLENŐRZÉS NÉLKÜL — kizárólag megjelenítéshez; a szerver minden kérésnél validál.</summary>
+    // Aláírás-ellenőrzés nélkül, csak megjelenítéshez; a szerver minden kérésnél validál.
     private static Dictionary<string, string> ReadClaims(string token)
     {
         var result = new Dictionary<string, string>();

@@ -2,8 +2,6 @@
 
 namespace localmarket_preordersystem.Models;
 
-// Kliensoldali űrlap-validáció (azonnali visszajelzés). A hiteles ellenőrzést a szerver végzi, annak hibái is megjelennek.
-
 public class LoginForm
 {
     [Required(ErrorMessage = "Az e-mail cím megadása kötelező.")]
@@ -38,7 +36,6 @@ public class RegisterForm
     [Compare(nameof(Password), ErrorMessage = "A két jelszó nem egyezik.")]
     public string PasswordConfirm { get; set; } = "";
 
-    // csak árusnál
     public string ProducerName { get; set; } = "";
     public int? MarketId { get; set; }
     public int StallNumber { get; set; }

@@ -37,8 +37,6 @@ public static class AuthExtensions
                     RoleClaimType = JwtClaimNames.Role
                 };
 
-                // A token önmagában csak a lejáratáig érvényes; minden kérésnél megnézzük, hogy a fiók
-                // létezik-e még, aktív-e, és a szerepköre/árus-profilja egyezik-e a tokenben lévővel.
                 bearer.Events = new JwtBearerEvents { OnTokenValidated = ValidateUserStateAsync };
             });
 
@@ -47,10 +45,6 @@ public static class AuthExtensions
         return services;
     }
 
-    /// <summary>
-    /// Letiltott, törölt vagy azóta más szerepkörű felhasználó tokenjét elutasítjuk (401). A Blazor kliens
-    /// 401-re kijelentkeztet, így a letiltás a következő kérésnél érvényesül, nem csak a token lejártakor.
-    /// </summary>
     private static async Task ValidateUserStateAsync(TokenValidatedContext context)
     {
         var principal = context.Principal;
@@ -70,7 +64,6 @@ public static class AuthExtensions
 
         var tokenRole = principal.FindFirst(JwtClaimNames.Role)?.Value;
         var tokenProducerId = principal.FindFirst(JwtClaimNames.ProducerId)?.Value;
-        // a JwtTokenService csak Producer szerepkörnél és létező profilnál ír producerId claimet
         var expectedProducerId = info.Role == Role.Producer && info.ProducerId > 0 ? info.ProducerId.ToString() : null;
         if (!string.Equals(tokenRole, info.Role.ToString(), StringComparison.Ordinal) || tokenProducerId != expectedProducerId)
             context.Fail("A fiók jogosultságai megváltoztak, jelentkezz be újra.");

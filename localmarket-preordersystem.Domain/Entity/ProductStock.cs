@@ -10,10 +10,8 @@ namespace localmarket_preordersystem.Domain.Entity
         public int ProductId { get; private set; }
         public Product Product { get; private set; } = null!;
 
-        /// <summary>A hét hétfői napja. Mindig normalizált (ld. GetWeekStart).</summary>
         public DateTime WeekStartDate { get; private set; }
 
-        // 0 = "erre a hétre elfogyott / nem kínálom" (a CK_ProductStocks_Quantity megszorítás is >= 0-t enged).
         public decimal Quantity { get; private set; }
 
         public decimal ReservedQuantity { get; private set; }
@@ -28,17 +26,12 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private ProductStock()
         {
-            // EF Core-nak kell
         }
 
-        /// <summary>
-        /// Egy dátumhoz tartozó hét hétfője. A heti kínálat és az átvételi idősáv így
-        /// kapcsolódik: az idősáv dátumából a hét hétfője adja a ProductStock kulcsát.
-        /// </summary>
         public static DateTime GetWeekStart(DateTime date)
         {
             var day = date.Date;
-            var offset = ((int)day.DayOfWeek + 6) % 7; // hétfő = 0 ... vasárnap = 6
+            var offset = ((int)day.DayOfWeek + 6) % 7;
             return day.AddDays(-offset);
         }
 

@@ -15,8 +15,8 @@ public class ProductStockTests
     [Fact]
     public void Week_start_is_normalized_to_monday()
     {
-        Assert.Equal(new DateTime(2026, 11, 16), ProductStock.GetWeekStart(new DateTime(2026, 11, 22))); // vasárnap
-        Assert.Equal(new DateTime(2026, 11, 16), ProductStock.GetWeekStart(new DateTime(2026, 11, 16))); // hétfő
+        Assert.Equal(new DateTime(2026, 11, 16), ProductStock.GetWeekStart(new DateTime(2026, 11, 22)));
+        Assert.Equal(new DateTime(2026, 11, 16), ProductStock.GetWeekStart(new DateTime(2026, 11, 16)));
         Assert.Equal(new DateTime(2026, 11, 16), ProductStock.GetWeekStart(TestData.Saturday));
     }
 
@@ -132,7 +132,7 @@ public class PickupSlotTests
 
         slot.Release();
         Assert.True(slot.HasFreeCapacity());
-        slot.Release(); // nem megy 0 alá
+        slot.Release();
         Assert.Equal(0, slot.BookedCount);
     }
 
@@ -171,7 +171,7 @@ public class RegistrationRuleTests
     public void Unapproved_producer_cannot_list_products()
     {
         var market = Market.Create("Piac", "Cím", [DayOfWeek.Saturday]);
-        var producer = Producer.Register(market, "Gazda", 1); // Pending
+        var producer = Producer.Register(market, "Gazda", 1);
         Assert.Throws<DomainException>(() => Product.Create(producer, "Alma", "", [Category.Create("Gyümölcs", "")]));
     }
 

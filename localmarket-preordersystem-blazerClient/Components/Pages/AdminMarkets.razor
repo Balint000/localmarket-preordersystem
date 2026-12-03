@@ -150,7 +150,6 @@
             _editing = false;
             if (_editId is null)
             {
-                // új piac: rögtön az elrendezés (standok) megtervezése következik
                 Toasts.Success("Piac létrehozva. Most rendezd be a standokat.");
                 _busy = false;
                 Navigation.NavigateTo($"admin/markets/{r.Value!.Id}/layout");

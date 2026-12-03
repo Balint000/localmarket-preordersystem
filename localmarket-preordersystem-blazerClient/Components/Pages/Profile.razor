@@ -128,7 +128,6 @@
         _loading = false;
     }
 
-    // egyszerű jelző: hossz + karakterfajták száma (nem biztonsági ellenőrzés)
     private string Strength()
     {
         var kinds = 0;
@@ -179,7 +178,6 @@
         var r = await ProfileClient.ChangeEmailAsync(new ChangeEmailRequest(_newEmail.Trim(), _emailPw));
         if (r.IsSuccess)
         {
-            // az e-mail a tokenben van, ezért új bejelentkezés kell
             Toasts.Success("Az e-mail cím megváltozott, jelentkezz be újra.");
             await Auth.SignOutAsync();
             Cart.Reset();

@@ -114,7 +114,6 @@
     private IReadOnlyList<MarketInfo> _markets = [];
     private IReadOnlyList<ProducerInfo> _producers = [];
 
-    // piacválasztás után csak az adott piac árusai választhatók
     private IEnumerable<ProducerInfo> VisibleProducers =>
         (_marketId is int m ? _producers.Where(p => p.MarketId == m) : _producers).OrderBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase);
 
@@ -144,7 +143,6 @@
     private async Task OnMarketChangedAsync(ChangeEventArgs e)
     {
         _marketId = int.TryParse(e.Value?.ToString(), out var id) ? id : null;
-        // más piac árusa nem maradhat kiválasztva
         if (_producerId is int p && _marketId is int m && _producers.FirstOrDefault(x => x.Id == p)?.MarketId != m) _producerId = null;
         await SearchNowAsync();
     }
@@ -155,7 +153,6 @@
         await SearchNowAsync();
     }
 
-    // gépelés közben kis késleltetéssel keresünk, hogy ne menjen kérés minden leütésre
     private async Task OnTextInputAsync(ChangeEventArgs e)
     {
         _text = e.Value?.ToString() ?? "";
@@ -198,7 +195,6 @@
 
     private async Task SearchAsync()
     {
-        // csak a legutóbbi kérés eredménye jelenhet meg (a válaszok sorrendje nem garantált)
         var version = ++_requestVersion;
         _loading = true;
         _problem = null;
@@ -211,7 +207,6 @@
         _firstLoad = false;
     }
 
-    // a backend nem rendez: a már letöltött listát a kliens rendezi (csak megjelenítés)
     private IEnumerable<ProductInfo> Sorted() => _sort switch
     {
         "price-asc" => _products.OrderBy(p => p.NextStock?.UnitPrice ?? decimal.MaxValue),

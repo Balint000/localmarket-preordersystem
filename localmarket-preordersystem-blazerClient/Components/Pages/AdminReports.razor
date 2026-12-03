@@ -124,7 +124,6 @@
     private DateTime _pickDate = DateTime.Today;
     private string _pickProducer = "";
 
-    // az API arányt (0–1) vagy már százalékot is adhat; a megjelenítés mindkettőt kezeli
     private decimal RatePercent => _rate is null ? 0 : Math.Round(_rate.Rate <= 1 ? _rate.Rate * 100 : _rate.Rate, 1);
 
     private static int Pct(decimal value, decimal max) => max > 0 ? (int)Math.Clamp(value / max * 100, 0, 100) : 0;

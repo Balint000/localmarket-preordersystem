@@ -18,7 +18,7 @@ internal sealed class ReportQueries(MarketDbContext context, TimeProvider time) 
 
         var zone = time.LocalTimeZone;
         var local = DateTime.SpecifyKind(d, DateTimeKind.Unspecified);
-        if (zone.IsInvalidTime(local)) // nyári időszámításra váltáskor kimaradó óra
+        if (zone.IsInvalidTime(local))
             local = local.AddHours(1);
         return TimeZoneInfo.ConvertTimeToUtc(local, zone);
     }
@@ -118,7 +118,6 @@ internal sealed class ReportQueries(MarketDbContext context, TimeProvider time) 
     {
         var f = ToUtc(from);
         var t = ToUtc(to);
-        // az idősáv dátuma/ideje helyi (piaci) idő, ezért a "most" is helyi időben kell
         var now = time.GetLocalNow().DateTime;
         var today = now.Date;
         var nowTime = TimeOnly.FromDateTime(now);

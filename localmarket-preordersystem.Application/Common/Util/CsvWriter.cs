@@ -3,10 +3,6 @@ using System.Text;
 
 namespace localmarket_preordersystem.Application.Common.Util
 {
-    /// <summary>
-    /// Minimális CSV-író magyar Excelhez: pontosvessző elválasztó, tizedesvessző, UTF-8 BOM.
-    /// A számformátum saját NumberFormatInfo, így nem függ a szerver ICU/kultúra-beállításától.
-    /// </summary>
     public sealed class CsvWriter
     {
         private static readonly NumberFormatInfo Numbers = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = "" };
@@ -39,7 +35,7 @@ namespace localmarket_preordersystem.Application.Common.Util
                 _ => value.ToString() ?? ""
             };
 
-            // CSV-injekció ellen: képletnek látszó cella elé aposztróf (a szám nem érintett)
+            // CSV-injekció ellen.
             if (value is string && text.Length > 0 && "=+-@".Contains(text[0]))
                 text = "'" + text;
 

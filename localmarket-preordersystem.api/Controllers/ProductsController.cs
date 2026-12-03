@@ -49,15 +49,11 @@ public class ProductsController : ControllerBase
         => Ok(await handler.HandleAsync(
             new UpdateProductCommand(id, body.Name, body.Description, body.CategoryIds, body.Allergies), ct));
 
-    // 409 if the product was ever ordered: set the weekly stock to 0 instead.
-    // Árus: saját, aktív rendelés nélkül. Piacvezető: bármelyik; az aktív rendeléseket a ?reason= indoklással lemondja.
-    // Rendelési előzmény esetén archivál (soft delete). Válasz: { productId, archived, cancelledOrderIds, untouchedOrderIds }.
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Policies.ProducerOrManager)]
     public async Task<IActionResult> Delete(int id, [FromQuery] string? reason, DeleteProductHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new DeleteProductCommand(id, reason), ct));
 
-    // FE: multipart/form-data, field "file" (JPEG/PNG/WebP, max 2 MB). Response ImageUrl is relative to the API base URL.
     [HttpPut("{id:int}/image")]
     [Authorize(Policy = Policies.Producer)]
     [RequestSizeLimit(ProductImages.MaxBytes + 64 * 1024)]
@@ -77,7 +73,6 @@ public class ProductsController : ControllerBase
     public async Task<IActionResult> DeleteImage(int id, DeleteProductImageHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new DeleteProductImageCommand(id), ct));
 
-    // FE: Quantity 0 means "sold out for the week"; WeekDate must be a market day.
     [HttpPut("{id:int}/stock")]
     [Authorize(Policy = Policies.Producer)]
     public async Task<IActionResult> SetStock(int id, StockRequest body, SetWeeklyStockHandler handler, CancellationToken ct)

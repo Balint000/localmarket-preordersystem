@@ -9,8 +9,6 @@ using localmarket_preordersystem.Application.Categories;
 
 namespace localmarket_preordersystem.Application.Products.SearchProducts
 {
-    /// <summary>Szabadszöveges, kategória-, árus- és allergén-kizáró keresés. Nyilvános.</summary>
-    /// <param name="MarketId">Csak az adott piac árusainak termékei.</param>
     public sealed record SearchProductsQuery(string? Text = null, int? CategoryId = null, int? ProducerId = null, IReadOnlyList<Allergy>? ExcludeAllergies = null, int? MarketId = null);
 
     public sealed class SearchProductsHandler(IProductRepository products, TimeProvider time)

@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.MarkOrderReady
 {
     public sealed record MarkOrderReadyCommand(int OrderId);
 
-    /// <summary>Az árus jelzi, hogy a rendelés átvehető.</summary>
     public sealed class MarkOrderReadyHandler(IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<OrderDto> HandleAsync(MarkOrderReadyCommand command, CancellationToken ct = default)

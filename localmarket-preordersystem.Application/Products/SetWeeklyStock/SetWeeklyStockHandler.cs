@@ -49,14 +49,13 @@ namespace localmarket_preordersystem.Application.Products.SetWeeklyStock
             else
             {
                 var diff = AuditChanges.Between(before, StockSnapshot(stock));
-                if (diff.HasChanges) // a hét csak kísérő adat; változás nélküli mentés nem kerül a naplóba
+                if (diff.HasChanges)
                     await audit.RecordChangesAsync(currentUser, "WeeklyStockUpdated", "Product", product.Id, diff.Note("Week", week), ct);
             }
             await uow.SaveChangesAsync(ct);
             return ProductDto.From(product, today);
         }
 
-        // a foglalt/elérhető mennyiség származtatott érték, nem az árus módosítása — ezért nem része a különbségnek
         private static object StockSnapshot(ProductStock s) => new { s.Quantity, Unit = s.Unit.ToString(), s.UnitPrice };
     }
 }

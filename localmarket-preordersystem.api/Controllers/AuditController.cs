@@ -11,12 +11,6 @@ namespace localmarket_preordersystem.api.Controllers;
 [Route("api/audit")]
 public class AuditController : ControllerBase
 {
-    /// <summary>
-    /// Auditnapló. Szűrők (mind opcionális): entityName + entityId (egy entitás története), action (műveletkód),
-    /// userId (ki végezte), system=true (csak háttérfolyamat), from/to (helyi nap, yyyy-MM-dd, mindkettő zárt).
-    /// A lapozás adatbázis-szinten történik; a válasz tartalmazza a végrehajtó nevét, az entitás olvasható nevét és
-    /// a mezőnkénti változáslistát.
-    /// </summary>
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery] string? entityName, [FromQuery] int? entityId,

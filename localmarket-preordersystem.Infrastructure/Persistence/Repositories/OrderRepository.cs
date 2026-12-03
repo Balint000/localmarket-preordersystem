@@ -15,7 +15,6 @@ internal sealed class OrderRepository(MarketDbContext context) : IOrderRepositor
         .Include(o => o.User)
         .AsSplitQuery();
 
-    // Csak olvasáshoz: a készlet nem kell.
     private IQueryable<Order> ForRead() => context.Orders.AsNoTracking()
         .Include(o => o.Items).ThenInclude(i => i.Product)
         .Include(o => o.Payment)

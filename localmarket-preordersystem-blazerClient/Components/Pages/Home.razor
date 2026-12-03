@@ -82,11 +82,9 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // bejelentkezett felhasználót az irányítópultra irányítjuk
         await Auth.GetAuthenticationStateAsync();
         if (Auth.IsAuthenticated) { Navigation.NavigateTo("dashboard", replace: true); return; }
 
-        // a kiemelt tartalom hiba esetén egyszerűen elmarad
         var products = await Catalog.SearchProductsAsync(null, null, []);
         _featured = products.Value?.Where(p => p.NextStock is { AvailableQuantity: > 0 }).Take(4).ToList() ?? [];
         var markets = await Catalog.MarketsAsync();

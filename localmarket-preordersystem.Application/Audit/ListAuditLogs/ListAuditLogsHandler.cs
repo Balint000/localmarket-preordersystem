@@ -6,10 +6,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Audit.ListAuditLogs;
 
-/// <summary>
-/// Az auditnapló lapozott, szűrhető listája (csak piacvezető). A lapozás és a szűrés az adatbázisban történik;
-/// a bejegyzések a végrehajtó nevével, az entitás olvasható nevével és mezőnkénti változáslistával térnek vissza.
-/// </summary>
 public sealed class ListAuditLogsHandler(IAuditLogRepository audit, ICurrentUserService currentUser, TimeProvider time)
 {
     public async Task<PagedList<AuditLogDto>> HandleAsync(ListAuditLogsQuery query, CancellationToken ct = default)

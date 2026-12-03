@@ -4,15 +4,10 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Orders
 {
-    /// <summary>
-    /// A rendelés naplózott, emberi olvasásra szánt pillanatképe. A napló történeti rekord, ezért a tételeket
-    /// kész szövegként tároljuk ("Alma: 2 kg"), és nem a mindenkori termékadatokból rakjuk össze utólag.
-    /// </summary>
     internal static class OrderAudit
     {
         private static readonly NumberFormatInfo Hu = new() { NumberDecimalSeparator = ",", NumberGroupSeparator = " ", NumberGroupSizes = [3] };
 
-        /// <summary>Tételek a vállalt mennyiséggel; ha az eltér a rendelttől, mindkettő látszik ("1,5 / 2 kg").</summary>
         public static List<string> Items(Order order) => order.Items
             .OrderBy(i => i.ProductName, StringComparer.CurrentCulture)
             .Select(i => i.FulfilledQuantity == i.Quantity

@@ -5,10 +5,8 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Tests;
 
-/// <summary>Egyszerű, memóriabeli tesztdublőrök a handler-tesztekhez (adatbázis nélkül).</summary>
 internal static class Fakes
 {
-    /// <summary>Az entitások Id-ja privát setterű (az adatbázis adja); a tesztekben reflexióval állítjuk be.</summary>
     public static T WithId<T>(this T entity, int id) where T : class
     {
         typeof(T).GetProperty("Id")!.SetValue(entity, id);
@@ -51,7 +49,6 @@ internal sealed class FakeAuditLog : IAuditLogRepository
         return Task.CompletedTask;
     }
 
-    /// <summary>A lekérdezés-oldali tesztekhez: felhasználó-azonosító → végrehajtó adatai, (entitás, id) → olvasható név.</summary>
     public Dictionary<int, AuditActor> Actors { get; } = new();
     public Dictionary<(string, int), string> Labels { get; } = new();
     public AuditLogFilter? LastFilter { get; private set; }
@@ -233,7 +230,6 @@ internal sealed class FakeProductRepository(params Product[] seed) : IProductRep
     public Task<IReadOnlyList<Product>> SearchAsync(ProductSearchCriteria criteria, CancellationToken cancellationToken = default)
         => Task.FromResult<IReadOnlyList<Product>>(_products.ToList());
 
-    /// <summary>A teszt állítja: van-e rendelési előzmény (archiválás vagy fizikai törlés).</summary>
     public bool HasOrderHistory { get; set; }
     public List<Product> Removed { get; } = new();
 

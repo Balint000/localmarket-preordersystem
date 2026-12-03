@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Cart
 {
     internal static class CartSupport
     {
-        /// <summary>A mennyiség a mértékegység rendelési léptékének többszöröse kell legyen (kg/l: 0,5-ösével stb.).</summary>
         public static void ValidateQuantity(Units unit, decimal quantity)
         {
             var step = unit.OrderStep();

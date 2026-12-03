@@ -17,19 +17,13 @@ namespace localmarket_preordersystem.Domain.Entity
         [MaxLength(500)]
         public string Description { get; private set; } = string.Empty;
 
-        // Egy termék több kategóriába is tartozhat (N:N). Az EF Core konfiguráció
         private readonly List<Category> _categories = new();
         public IReadOnlyCollection<Category> Categories => _categories.AsReadOnly();
 
         public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
-        /// <summary>A feltöltött termékkép fájlneve (a tárolóban); null, ha nincs kép.</summary>
         public string? ImageFileName { get; private set; }
 
-        /// <summary>
-        /// Archivált (törölt) termék: rendelési előzménye miatt nem törölhető fizikailag, de a kínálatban nem
-        /// jelenik meg, nem tehető kosárba és nem rendelhető. A név újra felhasználható.
-        /// </summary>
         public bool IsArchived { get; private set; }
 
         private readonly List<Allergy> _allergies = new();
@@ -40,7 +34,6 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private Product()
         {
-            // EF Core-nak kell
         }
 
         public static Product Create(Producer producer, string name, string description, IEnumerable<Category> categories, IEnumerable<Allergy>? allergies = null)
@@ -107,8 +100,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 throw new DomainException($"A(z) '{Name}' termék törölve (archiválva) van, nem módosítható és nem rendelhető.");
         }
 
-        // Invariáns: legalább egy kategória kell (különben a termék a kategória-szűrésekben
-        // sehol nem jelenne meg).
         private static List<Category> NormalizeCategories(IEnumerable<Category>? categories)
         {
             var distinct = categories?.Distinct().ToList() ?? new List<Category>();
@@ -118,7 +109,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return distinct;
         }
 
-        /// <summary>A megadott dátumot tartalmazó hét kínálatának rögzítése (a hét hétfőjére normalizálva).</summary>
         public void AddWeeklyStock(DateTime weekStartDate, decimal quantity, Units unit, decimal unitPrice)
         {
             EnsureNotArchived();
@@ -129,7 +119,6 @@ namespace localmarket_preordersystem.Domain.Entity
             _weeklyStocks.Add(ProductStock.Create(this, normalizedWeek, quantity, unit, unitPrice));
         }
 
-        /// <summary>Már rögzített heti kínálat módosítása. A hét nem változtatható, csak a mennyiség, egység, ár.</summary>
         public void UpdateWeeklyStock(DateTime weekStartDate, decimal quantity, Units unit, decimal unitPrice)
         {
             EnsureNotArchived();
@@ -139,18 +128,12 @@ namespace localmarket_preordersystem.Domain.Entity
             stock.Update(stock.WeekStartDate, quantity, unit, unitPrice);
         }
 
-        /// <summary>A megadott dátumot tartalmazó hét kínálata (bármelyik napot megadhatod).</summary>
         public ProductStock? GetStockForWeek(DateTime date)
         {
             var normalizedWeek = ProductStock.GetWeekStart(date);
             return _weeklyStocks.FirstOrDefault(s => s.WeekStartDate == normalizedWeek);
         }
 
-        /// <summary>
-        /// A legközelebbi még rendelhető hét kínálata (ár- és mennyiségjelzéshez, kosárhoz). Az aktuális hét csak
-        /// akkor számít, ha a piacon van még nyitvatartás a héten; különben a következő meghirdetett hét jön.
-        /// (Ha a piac nincs betöltve, az aktuális hetet is figyelembe vesszük.)
-        /// </summary>
         public ProductStock? GetNextAvailableStock(DateTime now)
         {
             if (IsArchived) return null;
@@ -162,9 +145,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 .FirstOrDefault();
         }
 
-        /// <summary>
-        /// A lezárt hetek kínálata (a hét utolsó piacnapja után), legújabb elöl: ebből látja az árus, mennyi maradt.
-        /// </summary>
         public IEnumerable<ProductStock> GetClosedWeekStocks(DateTime now)
         {
             var currentWeek = ProductStock.GetWeekStart(now);
@@ -174,10 +154,6 @@ namespace localmarket_preordersystem.Domain.Entity
                 .OrderByDescending(s => s.WeekStartDate);
         }
 
-        /// <summary>
-        /// Készlet lefoglalása egy átvételi napra. A kínálat az átvételi nap hetéhez tartozik, így
-        /// "nem rendelhető olyan termék, ami az adott héten nem elérhető" itt dől el.
-        /// </summary>
         public ProductStock ReserveStockForPickup(DateTime pickupDate, decimal quantity)
         {
             EnsureNotArchived();
@@ -189,7 +165,6 @@ namespace localmarket_preordersystem.Domain.Entity
             return stock;
         }
 
-        /// <summary>Korábban lefoglalt készlet felszabadítása (lemondás, elutasítás, részleges teljesítés).</summary>
         public void ReleaseStockForPickup(DateTime pickupDate, decimal quantity)
         {
             GetStockForWeek(pickupDate)?.Release(quantity);

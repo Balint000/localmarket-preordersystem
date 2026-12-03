@@ -2,7 +2,6 @@ using localmarket_preordersystem.Models;
 
 namespace localmarket_preordersystem.Services;
 
-/// <summary>A bejelentkezett felhasználó saját profilja (api/me).</summary>
 public sealed class ProfileApi(ApiClient api)
 {
     public Task<ApiResult<UserInfo>> GetAsync(CancellationToken ct = default) => api.GetAsync<UserInfo>("api/me", ct);

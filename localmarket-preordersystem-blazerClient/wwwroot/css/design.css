@@ -1,16 +1,7 @@
-﻿/* =====================================================================
-   LocalMarket design system (v3, #79)
-   Irány: "piaci cédula" – a termékár egy lógó árcédula, ez az egyetlen
-   hangos elem; minden más csendes, rendezett és jól olvasható.
-   A Bootstrap 5.3 marad a rácshoz és az űrlapokhoz; a sötét módot a
-   data-bs-theme attribútum kapcsolja, így a Bootstrap komponensei is követik.
-   ===================================================================== */
-
-/* ---------- 1. Token-ek ---------- */
-:root,
+﻿:root,
 [data-theme="light"] {
     color-scheme: light;
-    --lm-bg: #f1f4ee; /* zsályaköd */
+    --lm-bg: #f1f4ee;
     --lm-surface: #ffffff;
     --lm-surface-2: #f7f9f4;
     --lm-sunken: #e8ede4;
@@ -18,16 +9,16 @@
     --lm-muted: #56655a;
     --lm-line: #d9e0d5;
     --lm-line-strong: #bfcab9;
-    --lm-leaf: #2d6a3e; /* levélzöld – elsődleges */
+    --lm-leaf: #2d6a3e;
     --lm-leaf-hover: #23552f;
     --lm-leaf-soft: #e2eedf;
     --lm-leaf-ink: #1d4a29;
     --lm-on-leaf: #ffffff;
-    --lm-paprika: #c8361e; /* paprika – cédula, kosár */
+    --lm-paprika: #c8361e;
     --lm-paprika-soft: #fbe4df;
     --lm-paprika-ink: #8f2412;
     --lm-on-paprika: #ffffff;
-    --lm-honey: #e5a220; /* akácméz – figyelmeztetés */
+    --lm-honey: #e5a220;
     --lm-honey-soft: #fcf0d2;
     --lm-honey-ink: #6e4a00;
     --lm-sky: #2b5d8c;
@@ -44,7 +35,7 @@
 
 [data-theme="dark"] {
     color-scheme: dark;
-    --lm-bg: #0e1712; /* erdei éjszaka */
+    --lm-bg: #0e1712;
     --lm-surface: #16221b;
     --lm-surface-2: #1b2921;
     --lm-sunken: #111c16;
@@ -79,7 +70,6 @@
 :root {
     --lm-font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
     --lm-font-body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    /* tipográfiai skála (1.25) */
     --lm-fs-xs: .8125rem;
     --lm-fs-sm: .875rem;
     --lm-fs-md: 1rem;
@@ -87,7 +77,6 @@
     --lm-fs-xl: 1.5625rem;
     --lm-fs-2xl: 1.953rem;
     --lm-fs-3xl: clamp(2.2rem, 4.6vw, 3.6rem);
-    /* sugarak: hierarchia szerint, nem egyetlen érték mindenre */
     --lm-r-xs: 6px;
     --lm-r-sm: 10px;
     --lm-r-md: 14px;
@@ -97,7 +86,6 @@
     --lm-ease: cubic-bezier(.2, .8, .2, 1);
 }
 
-/* Bootstrap-változók a saját token-ekre kötve (mindkét témában) */
 :root, [data-theme] {
     --bs-body-font-family: var(--lm-font-body);
     --bs-body-bg: var(--lm-bg);
@@ -120,7 +108,6 @@
     --bs-link-color-rgb: 108, 197, 131;
 }
 
-/* ---------- 2. Alapok ---------- */
 html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 80px;
@@ -201,7 +188,6 @@ a {
     vertical-align: -.25em;
 }
 
-/* Fókusz: egységes, minden elemen jól látható gyűrű (WCAG 2.4.7) */
 :focus-visible {
     outline: 3px solid var(--lm-focus);
     outline-offset: 2px;
@@ -219,7 +205,6 @@ a {
     color: var(--lm-ink);
 }
 
-/* ---------- 3. Gombok és űrlapok ---------- */
 .btn {
     --bs-btn-font-weight: 700;
     --bs-btn-border-radius: var(--lm-r-sm);
@@ -229,7 +214,7 @@ a {
     align-items: center;
     justify-content: center;
     gap: .45rem;
-    min-height: 44px; /* érintési cél (WCAG 2.5.8) */
+    min-height: 44px;
     transition: background-color .15s var(--lm-ease), border-color .15s var(--lm-ease), color .15s var(--lm-ease), transform .08s;
 }
 
@@ -433,7 +418,6 @@ a {
         right: .25rem;
     }
 
-/* ---------- 4. Alkalmazás-keret ---------- */
 .lm-skip-link {
     position: absolute;
     left: .75rem;
@@ -491,7 +475,6 @@ a {
         gap: .5rem;
     }
 
-/* márka */
 .lm-brand {
     display: inline-flex;
     align-items: center;
@@ -524,7 +507,6 @@ a {
         height: 20px;
     }
 
-/* vendég: felső sáv */
 .lm-topbar {
     position: sticky;
     top: 0;
@@ -581,7 +563,6 @@ a {
     display: none;
 }
 
-/* bejelentkezve: oldalsáv */
 .lm-sidebar {
     position: fixed;
     inset: 0 auto 0 0;
@@ -854,7 +835,6 @@ a {
     }
 }
 
-/* ---------- 5. Oldal-elemek ---------- */
 .lm-page-header {
     display: flex;
     justify-content: space-between;
@@ -962,7 +942,6 @@ a {
     }
 }
 
-/* ---------- 6. Állapotok: betöltés, üres, hiba ---------- */
 .lm-loading {
     display: flex;
     align-items: center;
@@ -1184,7 +1163,6 @@ a {
         padding-left: 1.1rem;
     }
 
-/* ---------- 7. Jelvények, chipek, statisztika ---------- */
 .lm-badge {
     display: inline-flex;
     align-items: center;
@@ -1254,7 +1232,6 @@ a {
     color: var(--lm-honey-ink);
 }
 
-/* nyomható szűrő-pirulák (aria-pressed) */
 .lm-pills {
     display: flex;
     gap: .4rem;
@@ -1370,7 +1347,6 @@ a {
     color: var(--lm-paprika);
 }
 
-/* mérő (készlet, arány) */
 .lm-meter {
     height: 8px;
     border-radius: var(--lm-r-pill);
@@ -1394,7 +1370,6 @@ a {
         background: var(--lm-paprika);
     }
 
-/* ---------- 8. Árcédula – a felület hangos eleme ---------- */
 .lm-tag {
     --tag-bg: var(--lm-paprika);
     --tag-fg: var(--lm-on-paprika);
@@ -1414,7 +1389,6 @@ a {
     font-variant-numeric: tabular-nums;
     clip-path: polygon(.85rem 0, 100% 0, 100% 100%, .85rem 100%, 0 50%);
     border-radius: 0 6px 6px 0;
-    /* kilyukasztott cédula */
     -webkit-mask: radial-gradient(circle at .95rem 50%, transparent 3.5px, #000 4px);
     mask: radial-gradient(circle at .95rem 50%, transparent 3.5px, #000 4px);
 }
@@ -1444,7 +1418,6 @@ a {
     transform-origin: left center;
 }
 
-/* ---------- 9. Termékkártyák ---------- */
 .lm-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -1549,7 +1522,6 @@ a {
     text-decoration: none;
 }
 
-    /* az egész kártya kattintható, de a fókusz a név linkjén marad */
     .lm-product-name::after {
         content: "";
         position: absolute;
@@ -1646,7 +1618,6 @@ a {
     border-radius: var(--lm-r-sm);
 }
 
-/* termék részletek */
 .lm-detail-cover {
     position: relative;
     height: 100%;
@@ -1730,7 +1701,6 @@ a {
         min-height: 34px;
     }
 
-/* ---------- 10. Táblázatok és listák ---------- */
 .lm-table {
     width: 100%;
     border-collapse: collapse;
@@ -1896,7 +1866,6 @@ a {
     pointer-events: none;
 }
 
-/* rendelés-lista */
 .lm-order-list {
     display: flex;
     flex-direction: column;
@@ -2075,7 +2044,6 @@ a {
         color: var(--lm-muted);
     }
 
-/* ---------- 11. Választó kártyák (időpont, fizetés, fióktípus) ---------- */
 .lm-choices {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -2178,7 +2146,6 @@ a {
         font-size: 1.0625rem;
     }
 
-/* ---------- 12. Folyamatjelzők ---------- */
 .lm-steps-bar {
     display: flex;
     list-style: none;
@@ -2242,7 +2209,6 @@ a {
     }
 }
 
-/* rendelés állapot-idővonal */
 .lm-progress {
     display: grid;
     grid-auto-flow: column;
@@ -2367,7 +2333,6 @@ a {
         color: var(--lm-leaf);
     }
 
-/* következő lépés panel (árus) */
 .lm-next {
     display: flex;
     flex-wrap: wrap;
@@ -2424,7 +2389,6 @@ a {
     --bs-btn-disabled-color: var(--lm-bg);
 }
 
-/* ---------- 13. Kezdőoldal ---------- */
 .lm-hero {
     position: relative;
     display: grid;
@@ -2485,7 +2449,6 @@ a {
             height: 15px;
         }
 
-/* a "standpult": valódi kiemelt termékek cédulával */
 .lm-stall {
     position: relative;
     min-height: 360px;
@@ -2697,7 +2660,6 @@ a {
         color: var(--lm-on-leaf);
     }
 
-/* ---------- 14. Irányítópult ---------- */
 .lm-greeting h1 {
     font-size: clamp(1.75rem, 3vw, 2.4rem);
     font-weight: 800;
@@ -2828,7 +2790,6 @@ a {
         white-space: nowrap;
     }
 
-/* ---------- 15. Hitelesítés ---------- */
 .lm-auth-wrap {
     display: grid;
     grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
@@ -2964,7 +2925,6 @@ a {
         background: var(--lm-leaf);
     }
 
-/* ---------- 16. Párbeszéd és értesítések ---------- */
 .lm-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -3158,7 +3118,6 @@ a {
         top: .7rem;
     }
 
-/* ---------- 17. Egyéb ---------- */
 .lm-facts {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -3224,7 +3183,6 @@ hr {
     opacity: 1;
 }
 
-/* ---------- 18. Mozgás ---------- */
 @keyframes lm-fade {
     from {
         opacity: 0;
@@ -3279,7 +3237,6 @@ hr {
     }
 }
 
-/* egyetlen, betöltéskor lejátszott pillanat: a standpult cédulái "felakadnak" */
 @keyframes lm-hang {
     0% {
         opacity: 0;
@@ -3341,15 +3298,6 @@ hr {
     }
 }
 
-/* =====================================================================
-   19. v4 – piaci anyaghasználat (#90)
-   A felület két hangos eleme: a lógó árcédula és a piactérkép napellenzős
-   standjai. Minden más csendesebb lett: a szűrősáv nem kártya, a termékkép
-   egyszínű faláda-panel (színátmenet helyett), a mozgás csak válasz vagy
-   figyelemfelhívás.
-   ===================================================================== */
-
-/* ---- Árusonkénti színek (a térképen, a jelmagyarázatban, az átvételi listán) ---- */
 .pc-0 { --pc: #2d6a3e; }
 .pc-1 { --pc: #2b5d8c; }
 .pc-2 { --pc: #94590a; }
@@ -3369,7 +3317,6 @@ hr {
 
 .lm-producer-name { color: var(--pc, var(--lm-ink)); }
 
-/* ---- Szűrősáv: besüllyesztett sáv, nem újabb kártya ---- */
 .lm-filterbar {
     background: var(--lm-sunken);
     border: 0;
@@ -3383,7 +3330,6 @@ hr {
         background-color: var(--lm-surface);
     }
 
-/* ---- Termékkép: egyszínű faláda-panel (vízszintes lécek), a termék "matricaként" ül rajta ---- */
 .lm-product-img {
     --crate: var(--lm-leaf-soft);
     background:
@@ -3423,14 +3369,12 @@ hr {
         var(--crate);
 }
 
-/* a kártya maga csendes: nincs árnyék-emelés, csak a keret erősödik; a cédula lendül meg */
 .lm-product { border-radius: var(--lm-r-sm); }
 .lm-product:hover { box-shadow: none; border-color: var(--lm-line-strong); }
 .lm-product-img .lm-tag-hang { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
 .lm-product:hover .lm-product-img .lm-tag-hang,
 .lm-product:focus-within .lm-product-img .lm-tag-hang { transform: rotate(-9deg); }
 
-/* ---- Kosár-számláló: megugrik, amikor változik (a komponens @key-jel újrarajzolja) ---- */
 @keyframes lm-bump {
     0% { transform: scale(1); }
     35% { transform: scale(1.35); }
@@ -3438,7 +3382,6 @@ hr {
 }
 .lm-count.bump { animation: lm-bump .38s var(--lm-ease); }
 
-/* ---- Piactérkép (felülnézet) ---- */
 .lm-map {
     --lm-map-cell: minmax(1.7rem, 2.6rem);
     display: grid;
@@ -3446,7 +3389,6 @@ hr {
     gap: 4px;
     padding: .75rem;
     border-radius: var(--lm-r-sm);
-    /* járólap: finom kockakő-minta */
     background:
         radial-gradient(circle at 1px 1px, rgba(0, 0, 0, .07) 1px, transparent 1.5px) 0 0 / 14px 14px,
         var(--lm-sunken);
@@ -3478,7 +3420,6 @@ hr {
     color: var(--lm-ink);
 }
 
-    /* napellenző az árus színében */
     .lm-map-stall::before {
         content: "";
         position: absolute;
@@ -3495,7 +3436,6 @@ hr {
     .lm-map-stall.pending { border-style: dashed; }
     .lm-map-stall.dim { opacity: .45; }
 
-    /* a keresett stand: vastag keret, a szám tintaszínű, és háromszor felvillan, hogy a szem odataláljon */
     .lm-map-stall.highlight {
         opacity: 1;
         border: 2px solid var(--lm-ink);
@@ -3510,7 +3450,6 @@ hr {
     100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--pc) 0%, transparent); }
 }
 
-/* jelmagyarázat: árusok a saját színükkel */
 .lm-map-key {
     list-style: none;
     margin: .75rem 0 0;
@@ -3527,7 +3466,6 @@ hr {
     .lm-map-key .n { color: var(--lm-muted); }
     .lm-map-key li.on { padding: .1rem .5rem .1rem .35rem; border-radius: var(--lm-r-pill); background: color-mix(in srgb, var(--pc) 12%, transparent); }
 
-/* szerkesztő (admin) */
 .lm-map.editable .lm-map-cell {
     background: color-mix(in srgb, var(--lm-surface) 55%, transparent);
     outline: 1px dashed var(--lm-line-strong);
@@ -3537,14 +3475,13 @@ hr {
     .lm-map.editable .lm-map-cell:hover { background: var(--lm-leaf-soft); }
 .lm-map.editable .lm-map-stall { cursor: grab; }
 .lm-map-stall.selected { outline: 3px solid var(--lm-focus); outline-offset: 1px; }
-.lm-map.dragging .lm-map-stall { pointer-events: none; opacity: .7; } /* húzás közben a cellák kapják az ejtést */
+.lm-map.dragging .lm-map-stall { pointer-events: none; opacity: .7; }
 .lm-map-legend { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .8rem; color: var(--lm-muted); margin-top: .5rem; }
     .lm-map-legend span::before { content: ""; display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .3rem; vertical-align: -1px; border: 1px dashed var(--lm-line-strong); background: var(--lm-surface); }
     .lm-map-legend .taken::before { border: 1px solid var(--lm-leaf); background: var(--lm-leaf-soft); }
     .lm-map-legend .pending::before { border: 1px dashed var(--lm-honey); background: var(--lm-honey-soft); }
 .lm-map-entrance { font-size: var(--lm-fs-xs); color: var(--lm-muted); text-align: center; margin-top: .35rem; }
 
-/* ---- Standszám-tábla: zománctábla-szerű szám a vevő átvételi kártyáján ---- */
 .lm-stall-badge {
     flex: none;
     min-width: 3.6rem;
@@ -3569,14 +3506,12 @@ hr {
 .lm-pickup-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .9rem; }
 .lm-pickup .lm-producer-name { font-family: var(--lm-font-display); font-size: 1.15rem; }
 
-/* a következő piacnap megállói: sorrendben, időrendben (valódi sorrend, ezért számozott lista) */
 .lm-stops { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .5rem; }
     .lm-stops a { display: flex; align-items: center; gap: .75rem; text-decoration: none; color: inherit; padding: .35rem .25rem; border-radius: var(--lm-r-xs); }
     .lm-stops a:hover { background: var(--lm-surface-2); }
 
 .lm-order-stall { color: var(--lm-ink); font-weight: 700; }
 
-/* ---- Piacok oldal ---- */
 .lm-market { padding: 1.5rem 0 2rem; border-top: 1px solid var(--lm-line); }
     .lm-market:first-of-type { border-top: 0; padding-top: 0; }
 .lm-market-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -3588,11 +3523,6 @@ hr {
     .lm-market-facts .lm-days { margin: 0; }
 .lm-market-map { max-width: 58rem; }
 
-/* ===================================================================
-   Auditnapló (v5) — napokra bontott idővonal. Bal oldalt az időpont,
-   a sínen a művelet jellegét jelölő pont, jobbra a változások "régi → új"
-   sorai. A jelleget a szöveg is kimondja, a szín csak segít.
-   =================================================================== */
 .lm-audit-filters { gap: .9rem; }
 .lm-audit-filter-grid {
     display: grid;
@@ -3653,7 +3583,6 @@ hr {
     column-gap: 1.5rem;
     padding-bottom: .7rem;
 }
-    /* a sín */
     .lm-audit-entry::before {
         content: "";
         position: absolute;
@@ -3667,7 +3596,6 @@ hr {
     .lm-audit-entry:first-child::before { top: 1.1rem; }
     .lm-audit-entry:last-child::before { bottom: auto; height: 1.1rem; }
     .lm-audit-entry:only-child::before { display: none; }
-    /* a pont: létrehozás üres karika, minden más tömör */
     .lm-audit-entry::after {
         content: "";
         position: absolute;

@@ -1,5 +1,3 @@
-@* Mennyiség-léptető: −/+ gombok és közvetlen beírás. A beírt értéket a lépték (Step) többszörösére kerekíti
-   (pl. kg: 0,5; 1; 1,5…), a felső korlátot pedig lefelé igazítja. A végső szabályt a backend is ellenőrzi. *@
 <div class="lm-stepper @(Small ? "sm" : "")" role="group" aria-label="@Label">
     <button type="button" aria-label="Kevesebb" disabled="@(Disabled || Value - Step < Min)" @onclick="() => SetAsync(Value - Step)"><Icon Name="minus" Size="16" /></button>
     <input id="@Id" type="number" inputmode="decimal" aria-label="@Label" min="@Fmt(Min)" step="@Fmt(Step)"
@@ -36,6 +34,6 @@
         if (decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var v) && v > 0)
             await SetAsync(v);
         else
-            await ValueChanged.InvokeAsync(Value); // érvénytelen beírás: visszaáll az előző érték
+            await ValueChanged.InvokeAsync(Value);
     }
 }

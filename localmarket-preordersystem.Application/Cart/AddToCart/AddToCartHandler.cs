@@ -18,7 +18,6 @@ namespace localmarket_preordersystem.Application.Cart.AddToCart
             .ThrowIfInvalid();
     }
 
-    /// <summary>Termék kosárba tétele. Csak vevő. Az ár a legközelebbi meghirdetett hét ára (tájékoztató pillanatkép).</summary>
     public sealed class AddToCartHandler(ICartRepository carts, IUserRepository users, IProductRepository products, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<CartDto> HandleAsync(AddToCartCommand command, CancellationToken ct = default)
@@ -32,7 +31,6 @@ namespace localmarket_preordersystem.Application.Cart.AddToCart
             if (product.IsArchived)
                 throw new ConflictException($"A(z) '{product.Name}' termék már nem rendelhető.");
             var now = time.GetLocalNow().DateTime;
-            // a hét utolsó piacnapja után az aktuális heti kínálat már nem számít: a következő meghirdetett hét jön
             var stock = product.GetNextAvailableStock(now)
                 ?? throw new ConflictException($"A(z) '{product.Name}' termékhez jelenleg nincs rendelhető kínálat (erre a hétre már nincs piacnap, a következő hétre még nincs meghirdetve).");
 

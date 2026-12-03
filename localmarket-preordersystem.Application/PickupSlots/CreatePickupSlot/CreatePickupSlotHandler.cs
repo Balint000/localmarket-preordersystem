@@ -19,7 +19,6 @@ namespace localmarket_preordersystem.Application.PickupSlots.CreatePickupSlot
             .ThrowIfInvalid();
     }
 
-    /// <summary>Átvételi idősáv hirdetése — jóváhagyott árus, a piac nyitvatartási napjára, nem múltbeli napra.</summary>
     public sealed class CreatePickupSlotHandler(IProducerRepository producers, IPickupSlotRepository slots, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<PickupSlotDto> HandleAsync(CreatePickupSlotCommand command, CancellationToken ct = default)

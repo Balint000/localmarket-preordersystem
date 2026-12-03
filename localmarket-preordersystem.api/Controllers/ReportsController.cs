@@ -13,7 +13,6 @@ namespace localmarket_preordersystem.api.Controllers;
 [Route("api/reports")]
 public class ReportsController : ControllerBase
 {
-    // FE: 'to' as a date-only value includes that whole day; 'from' must be <= 'to'; top is 1..100 (default 10).
     [HttpGet("top-products")]
     public async Task<IActionResult> TopProducts([FromQuery] DateTime? from, [FromQuery] DateTime? to, [FromQuery] int top, TopProductsHandler handler, CancellationToken ct)
     {

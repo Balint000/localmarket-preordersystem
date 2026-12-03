@@ -1,9 +1,5 @@
 namespace localmarket_preordersystem.Services;
 
-/// <summary>
-/// A piac helyi ideje a kliens szerverén (a konténer UTC-ben fut). Csak megjelenítési döntésekhez
-/// (melyik gomb látszik); az üzleti szabályt a backend kényszeríti ugyanebben az időzónában.
-/// </summary>
 public static class MarketClock
 {
     private static readonly TimeZoneInfo Zone = Resolve(Environment.GetEnvironmentVariable("App__TimeZone") ?? "Europe/Budapest");

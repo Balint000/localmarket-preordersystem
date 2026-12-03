@@ -18,7 +18,7 @@
             _theme = await JS.InvokeAsync<string>("lmTheme.get");
             StateHasChanged();
         }
-        catch (JSException) { /* a szkript nem töltődött be: marad az alapértelmezés */ }
+        catch (JSException) { }
     }
 
     private async Task ToggleAsync()

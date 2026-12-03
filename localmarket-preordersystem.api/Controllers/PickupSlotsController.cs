@@ -28,7 +28,6 @@ public class PickupSlotsController : ControllerBase
     public async Task<IActionResult> Update(int id, PickupSlotRequest body, UpdatePickupSlotHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new UpdatePickupSlotCommand(id, body.Date, body.StartTime, body.EndTime, body.Capacity), ct));
 
-    // 409 if the slot has bookings or any (even cancelled) order.
     [HttpDelete("{id:int}")]
     [Authorize(Policy = Policies.Producer)]
     public async Task<IActionResult> Delete(int id, DeletePickupSlotHandler handler, CancellationToken ct)

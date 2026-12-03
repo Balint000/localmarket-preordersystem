@@ -2,15 +2,12 @@ using System.Globalization;
 
 namespace localmarket_preordersystem.Models;
 
-/// <summary>A művelet jellege — a napló jelölőszínét adja (a szöveg mindig mellette van, nem csak a szín hordozza).</summary>
 public enum AuditKind { Create, Update, Flow, Good, Bad }
 
 public sealed record AuditActionInfo(string Code, string Label, string Entity, AuditKind Kind);
 
-/// <summary>Az auditnapló kódjainak (művelet, entitás, mező, érték) magyar, emberi megjelenítése. Csak megjelenítés.</summary>
 public static class AuditLabels
 {
-    /// <summary>Az entitás-típusok a szűrő sorrendjében: kulcs, egyes szám, a szűrő címkéje.</summary>
     public static readonly (string Key, string Singular, string Filter)[] Entities =
     [
         ("Order", "rendelés", "Rendelések"),
@@ -112,7 +109,6 @@ public static class AuditLabels
         ["Archived"] = "Archiválva (volt rendelése)", ["CancelledOrders"] = "Lemondott rendelések", ["Id"] = "Azonosító", ["Value"] = "Érték",
     };
 
-    /// <summary>Mezőnév magyarul; beágyazott mezőnél ("Layout.Columns") az utolsó tagot fordítja.</summary>
     public static string Field(string field)
     {
         if (Fields.TryGetValue(field, out var label)) return label;
@@ -120,9 +116,8 @@ public static class AuditLabels
         return Fields.TryGetValue(last, out label) ? label : field;
     }
 
-    private const string Separator = "; "; // a szerver így fűzi össze a tömböket (a vessző a tizedesjel miatt foglalt)
+    private const string Separator = "; ";
 
-    /// <summary>Egy naplózott érték olvasható alakja. Null/üres esetén null (a felület "nincs megadva"-t ír).</summary>
     public static string? Value(string entity, string field, string? raw)
     {
         if (string.IsNullOrEmpty(raw)) return null;
@@ -151,7 +146,6 @@ public static class AuditLabels
         };
     }
 
-    /// <summary>Lista-értékű mező ("Tételek"): soronként jelenítjük meg.</summary>
     public static bool IsList(string field) => field.Split('.').Last() is "Items" or "Unassigned";
 
     public static IReadOnlyList<string> Lines(string? raw)
@@ -172,7 +166,6 @@ public static class AuditLabels
         return raw;
     }
 
-    /// <summary>A végrehajtó rövid leírása: "Kiss Anna" + szerepkör; rendszerfolyamatnál "Rendszer".</summary>
     public static string ActorRole(AuditActorInfo? actor, int? userId)
         => actor is not null ? Labels.Role(actor.Role).ToLowerInvariant()
          : userId is null ? "automatikus folyamat" : "törölt fiók";
@@ -180,7 +173,6 @@ public static class AuditLabels
     public static string ActorName(AuditActorInfo? actor, int? userId)
         => actor?.Name ?? (userId is null ? "Rendszer" : $"Felhasználó #{userId}");
 
-    /// <summary>Monogram a végrehajtó jelvényéhez.</summary>
     public static string Initials(AuditActorInfo? actor)
     {
         if (actor is null) return "#";
@@ -188,7 +180,6 @@ public static class AuditLabels
         return string.Concat(parts.Take(2).Select(p => char.ToUpperInvariant(p[0])));
     }
 
-    /// <summary>A napló napi csoportjának címe: "Ma", "Tegnap", különben "november 28., szombat" (más évben évszámmal).</summary>
     public static string DayHeading(DateTime localDay, DateTime today)
     {
         var diff = (today.Date - localDay.Date).Days;

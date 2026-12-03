@@ -8,7 +8,6 @@
     <meta name="theme-color" content="#0e1712" media="(prefers-color-scheme: dark)"/>
     <meta name="description" content="Rendelj elő a helyi termelőktől, és vedd át a piacon a választott időpontban."/>
     <base href="/"/>
-    @* a téma a festés előtt áll be, így nincs világos villanás sötét módban *@
     <script>
         (function () {
             try {
@@ -42,6 +41,5 @@
 </html>
 
 @code {
-    // prerender nélkül: a bejelentkezési állapot a böngésző tárolójából töltődik, ami előrenderelésnél még nem érhető el
     private static readonly IComponentRenderMode PageRenderMode = new InteractiveServerRenderMode(prerender: false);
 }

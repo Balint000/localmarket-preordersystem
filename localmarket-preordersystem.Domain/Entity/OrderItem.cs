@@ -11,15 +11,12 @@ namespace localmarket_preordersystem.Domain.Entity
         public int ProductId { get; private set; }
         public Product Product { get; private set; } = null!;
 
-        // Snapshot a rendelés pillanatából: a későbbi ár-/névváltozás nem érinti.
         public string ProductName { get; private set; } = string.Empty;
         public Units Unit { get; private set; }
         public decimal UnitPrice { get; private set; }
 
-        /// <summary>A megrendelt mennyiség.</summary>
         public decimal Quantity { get; private set; }
 
-        /// <summary>Az árus által vállalt/teljesített mennyiség (kezdetben = Quantity).</summary>
         public decimal FulfilledQuantity { get; private set; }
 
         public decimal Total => UnitPrice * FulfilledQuantity;
@@ -28,7 +25,6 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private OrderItem()
         {
-            // EF Core-nak kell
         }
 
         internal static OrderItem Create(Product product, ProductStock stock, decimal quantity)
@@ -46,7 +42,6 @@ namespace localmarket_preordersystem.Domain.Entity
             };
         }
 
-        /// <summary>Visszaadja a felszabadítandó (le nem szállított) mennyiséget.</summary>
         internal decimal SetFulfilled(decimal fulfilled)
         {
             if (fulfilled < 0 || fulfilled > Quantity)

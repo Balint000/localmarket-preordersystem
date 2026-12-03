@@ -2,16 +2,8 @@ using localmarket_preordersystem.Domain.Exceptions;
 
 namespace localmarket_preordersystem.Domain.ValueObject
 {
-    /// <summary>
-    /// Egy stand a piac felülnézeti rácsán. A <see cref="Number"/> a stand azonosítója a piacon belül;
-    /// ezt kapja meg az árus (Producer.StallNumber). Az (X, Y) a bal felső cella, a méret cellákban értendő.
-    /// </summary>
     public sealed record MarketStall(int Number, int X, int Y, int Width = 1, int Height = 1, string? Label = null);
 
-    /// <summary>
-    /// A piac elrendezése felülnézetből: egy Columns × Rows méretű rács, rajta egymást nem átfedő standok.
-    /// Értékobjektum: módosítani csak újat létrehozva lehet (<see cref="Create"/>), ami minden szabályt ellenőriz.
-    /// </summary>
     public sealed class MarketLayout
     {
         public const int MinSize = 4;
@@ -33,7 +25,6 @@ namespace localmarket_preordersystem.Domain.ValueObject
             Stalls = stalls;
         }
 
-        /// <summary>Üres, 12 × 8-as rács (új piacnál; a piacvezető ebből indul).</summary>
         public static MarketLayout Empty { get; } = new(12, 8, Array.Empty<MarketStall>());
 
         public static MarketLayout Create(int columns, int rows, IEnumerable<MarketStall> stalls)

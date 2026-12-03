@@ -7,11 +7,9 @@ public sealed class ImageStorageOptions
 {
     public const string SectionName = "ImageStorage";
 
-    /// <summary>A feltöltött termékképek gyökérmappája (az API ezt szolgálja ki statikus fájlként).</summary>
     public string RootPath { get; set; } = Path.Combine("uploads", "products");
 }
 
-/// <summary>Helyi fájlrendszeren tárolt képek. A fájlnév szerver oldalon generált GUID, a kliens nevéből semmi nem kerül az útvonalba.</summary>
 internal sealed class LocalImageStorage : IImageStorage
 {
     private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".png", ".webp" };
@@ -36,7 +34,6 @@ internal sealed class LocalImageStorage : IImageStorage
 
     public Task DeleteAsync(string fileName, CancellationToken cancellationToken = default)
     {
-        // útvonal-bejárás ellen: csak egyszerű fájlnév fogadható el
         if (string.IsNullOrWhiteSpace(fileName) || fileName != Path.GetFileName(fileName))
             return Task.CompletedTask;
 

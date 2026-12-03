@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace localmarket_preordersystem.Infrastructure.Persistence.Configurations;
 
-/// <summary>A <see cref="MarketLayout"/> értékobjektum jsonb-be (de)szerializálása és összehasonlítása az EF számára.</summary>
 internal static class MarketLayoutJson
 {
     private sealed record StallJson(int Number, int X, int Y, int Width, int Height, string? Label);
@@ -30,7 +29,6 @@ internal static class MarketLayoutJson
     public static readonly ValueConverter<MarketLayout, string> Converter =
         new(layout => Serialize(layout), json => Deserialize(json));
 
-    // az értékobjektum változatlan (immutable): a pillanatkép lehet maga a példány, az egyenlőség a JSON-tartalom szerint
     public static readonly ValueComparer<MarketLayout> Comparer = new(
         (a, b) => ReferenceEquals(a, b) || (a != null && b != null && Serialize(a) == Serialize(b)),
         layout => Serialize(layout).GetHashCode(),

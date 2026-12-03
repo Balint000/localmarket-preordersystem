@@ -80,7 +80,6 @@
         _busy = false;
     }
 
-    // csak helyi (a saját alkalmazáson belüli) útvonalra irányítunk vissza
     private string SafeReturnUrl()
         => !string.IsNullOrWhiteSpace(ReturnUrl) && !ReturnUrl.Contains("://") && !ReturnUrl.StartsWith("//") && !ReturnUrl.StartsWith('\\')
             ? ReturnUrl

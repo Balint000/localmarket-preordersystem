@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
-# Végigviszi a teljes üzleti folyamatot a futó API-n (valódi PostgreSQL-lel):
-# regisztráció -> árus jóváhagyás -> termék/készlet/idősáv -> kosár -> rendelés -> teljesítés -> vita -> döntés.
-# Használat: scripts/smoke-test.sh [API_BASE_URL]   (alapból http://localhost:5205)
-# Környezeti változó: ADMIN_PASSWORD (alapból Admin123!)
 set -euo pipefail
 
 BASE="${1:-http://localhost:5205}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-Admin123!}"
 TMP="$(mktemp -d)"
 ADMIN=""; MARKET_ID=""; MARKET_ORIGINAL=""
-# Kilépéskor (hibánál is) visszaállítja a piac eredeti nyitvatartását, hogy egy félbeszakadt futás ne hagyja átírva
 cleanup() {
   if [[ -n "$ADMIN" && -n "$MARKET_ORIGINAL" ]]; then
     curl -sS -o /dev/null -X PUT "$BASE/api/markets/$MARKET_ID" -H 'Content-Type: application/json' \
@@ -22,7 +17,7 @@ SUFFIX="$(date +%s)$RANDOM"
 PASSWORD="Teszt1234!"
 STATUS=""; BODY=""
 
-req() { # req METHOD PATH [TOKEN] [JSON]
+req() {
   local method="$1" path="$2" token="${3:-}" body="${4:-}"
   local args=(-sS -o "$TMP/body" -w '%{http_code}' -X "$method" "$BASE$path" -H 'Content-Type: application/json')
   [[ -n "$token" ]] && args+=(-H "Authorization: Bearer $token")
@@ -31,14 +26,14 @@ req() { # req METHOD PATH [TOKEN] [JSON]
   BODY="$(cat "$TMP/body")"
 }
 
-expect() { # expect STATUS LEIRAS
+expect() {
   if [[ "$STATUS" != "$1" ]]; then
     echo "HIBA: $2 (várt: $1, kapott: $STATUS)"; echo "$BODY"; exit 1
   fi
   echo "ok  $2"
 }
 
-expect_4xx() { # expect_4xx LEIRAS
+expect_4xx() {
   if [[ ! "$STATUS" =~ ^4 ]]; then echo "HIBA: $1 (várt: 4xx, kapott: $STATUS)"; echo "$BODY"; exit 1; fi
   echo "ok  $1 ($STATUS)"
 }
@@ -50,8 +45,6 @@ assert_eq() { if [[ "$1" != "$2" ]]; then echo "HIBA: $3 (várt: $2, kapott: $1)
 echo "== Egészség és alapadatok"
 req GET /health; expect 200 "health"
 req GET /api/markets; expect 200 "piacok listája"
-# A teszt szombati piacnapra hirdet idősávot, ezért szombaton nyitva tartó piacot választ. (A lista név szerint
-# rendezett; a SeedDemoData migráció után a szerdai győri piac az első, azon a szombati idősáv 400-at adna.)
 MARKET_ID="$(echo "$BODY" | jq -r '[.[] | select(.openingDays | index("Saturday"))][0].id')"
 req GET /api/categories; expect 200 "kategóriák listája"
 CATEGORY_ID="$(echo "$BODY" | jq -r '.[0].id')"
@@ -90,7 +83,6 @@ req POST /api/pickup-slots "$PRODUCER" "{\"date\":\"$SAT\",\"startTime\":\"09:00
 expect 200 "átvételi idősáv létrehozása"
 SLOT_ID="$(echo "$BODY" | jq -r .id)"
 
-# 1x1-es PNG feltöltése, majd letöltése a statikus kiszolgálón át
 printf 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' | base64 -d > "$TMP/kep.png"
 STATUS="$(curl -sS -o "$TMP/body" -w '%{http_code}' -X PUT "$BASE/api/products/$PRODUCT_ID/image" -H "Authorization: Bearer $PRODUCER" -F "file=@$TMP/kep.png;type=image/png")"
 BODY="$(cat "$TMP/body")"; expect 200 "termékkép feltöltése"
@@ -102,14 +94,11 @@ req GET "/api/products?text=alma" ; expect 200 "terméklista (lapozott)"
 assert_eq "$(echo "$BODY" | jq '[.items[] | select(.id=='"$PRODUCT_ID"')] | length')" 1 "az új termék a találatok között van"
 
 echo "== Mai piacnap a teljes folyamathoz"
-# Az átvétel csak az átvétel napján rögzíthető, ezért a mai napot (a piac helyi idejében) felvesszük a
-# nyitvatartásba, és egész napos idősávot hirdetünk rá. A végén a nyitvatartás visszaáll.
 MARKET_TZ="${MARKET_TZ:-Europe/Budapest}"
 TODAY="$(TZ="$MARKET_TZ" date +%F)"
 TODAY_DOW="$(LC_ALL=C TZ="$MARKET_TZ" date +%A)"
 req GET /api/markets; expect 200 "piac adatai"
 MARKET_ORIGINAL="$(echo "$BODY" | jq -c --argjson id "$MARKET_ID" '.[] | select(.id==$id) | {name, address, openingDays, latitude, longitude, isActive, opensAt, closesAt}')"
-# egész napos nyitvatartás a mai, egész napos idősávhoz
 MARKET_WITH_TODAY="$(echo "$MARKET_ORIGINAL" | jq -c --arg d "$TODAY_DOW" '.openingDays = ((.openingDays + [$d]) | unique) | .opensAt = "00:00:00" | .closesAt = "23:59:00"')"
 req PUT "/api/markets/$MARKET_ID" "$ADMIN" "$MARKET_WITH_TODAY"; expect 200 "a mai nap felvétele a nyitvatartásba"
 req PUT "/api/products/$PRODUCT_ID/stock" "$PRODUCER" "{\"weekDate\":\"$TODAY\",\"quantity\":20,\"unit\":\"Kilogram\",\"unitPrice\":500}"
@@ -118,7 +107,7 @@ req POST /api/pickup-slots "$PRODUCER" "{\"date\":\"$TODAY\",\"startTime\":\"00:
 expect 200 "mai, egész napos idősáv"
 TODAY_SLOT_ID="$(echo "$BODY" | jq -r .id)"
 
-place_order() { # place_order SLOT_ID QUANTITY -> rendelés-azonosító
+place_order() {
   req POST /api/cart/items "$CUSTOMER" "{\"productId\":$PRODUCT_ID,\"quantity\":$2}"; expect 200 "kosárba tétel ($2)" >&2
   req POST /api/orders "$CUSTOMER" "{\"paymentMethod\":\"Cash\",\"pickups\":[{\"producerId\":$PRODUCER_ID,\"pickupSlotId\":$1}]}"
   expect 200 "rendelés leadása (idősáv #$1)" >&2
@@ -162,7 +151,6 @@ req POST "/api/orders/$ORDER2_ID/accept-partially" "$PRODUCER" "{\"lines\":[{\"p
 expect 200 "részleges teljesítés"
 assert_eq "$(order_status "$CUSTOMER" "$ORDER2_ID")" PartiallyFulfilled "a rendelés részben teljesített"
 req POST "/api/orders/$ORDER2_ID/picked-up" "$PRODUCER"; expect 400 "átvett az átvétel napja előtt nem jelölhető"
-# a vevő az elfogadott rendelést az idősáv kezdete előtt 12 órával (alapbeállítás) mondhatja le utoljára
 if [[ "$(TZ="$MARKET_TZ" date +%u)" == 5 && "$(TZ="$MARKET_TZ" date +%H)" -ge 21 ]]; then
   req POST "/api/orders/$ORDER2_ID/cancel" "$CUSTOMER"; expect 400 "a lemondási határidő lejárt (péntek este)"
   req POST "/api/orders/$ORDER2_ID/cancel" "$PRODUCER" '{"reason":"Teszt lezárás"}'; expect 200 "árus lemondja"
@@ -237,7 +225,6 @@ echo "== Piac-elrendezés és fix stand"
 req GET "/api/markets/$MARKET_ID/layout"; expect 200 "piac térképe (nyilvános)"
 LAYOUT="$BODY"
 if [[ "$(echo "$LAYOUT" | jq '.stalls | length')" -eq 0 ]]; then
-  # régi adatbázis, még nincs elrendezés: egy kis, 4 standos rács a teszthez
   req PUT "/api/markets/$MARKET_ID/layout" "$ADMIN" '{"columns":8,"rows":4,"stalls":[{"number":1,"x":0,"y":0,"width":2,"height":2},{"number":2,"x":2,"y":0,"width":2,"height":2},{"number":3,"x":4,"y":0,"width":2,"height":2},{"number":4,"x":6,"y":0,"width":2,"height":2}]}'
   expect 200 "elrendezés mentése"
   LAYOUT="$BODY"
@@ -265,7 +252,6 @@ assert_eq "$(echo "$BODY" | jq '.items | length')" 0 "más piac szűrője üres"
 echo "== Admin"
 req GET /api/audit "$ADMIN"; expect 200 "auditnapló"
 [[ "$(echo "$BODY" | jq '.items | length')" -gt 0 ]] || { echo "HIBA: üres auditnapló"; exit 1; }
-# a regisztráció is naplózott, a bejegyzés olvasható (végrehajtó neve, mezőlista)
 req GET "/api/audit?action=UserRegistered&pageSize=5" "$ADMIN"; expect 200 "auditnapló szűrése műveletre"
 [[ "$(echo "$BODY" | jq '[.items[] | select(.entityId > 0 and .actor != null and (.changes | length) > 0)] | length')" -gt 0 ]] \
   || { echo "HIBA: a regisztráció naplóbejegyzése hiányos"; exit 1; }
