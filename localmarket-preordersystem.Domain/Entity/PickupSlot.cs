@@ -16,14 +16,8 @@ namespace localmarket_preordersystem.Domain.Entity
 
         private PickupSlot()
         {
-            // EF Core-nak kell
         }
 
-        /// <summary>
-        /// Létrehozáskor ellenőrzi, hogy a megadott nap szerepel-e a piac nyitvatartási
-        /// napjai között — ez egy másik aggregate (Market) adatára támaszkodó invariáns,
-        /// amit itt, létrehozáskor, nem futásidőben tartott élő referenciával.
-        /// </summary>
         public static PickupSlot Create(Producer producer, DateTime date, TimeOnly startTime, TimeOnly endTime, int capacity)
         {
             ArgumentNullException.ThrowIfNull(producer);
@@ -57,7 +51,6 @@ namespace localmarket_preordersystem.Domain.Entity
         private static DomainException OutsideHours(Market market) =>
             new($"Az átvételi időpont a piac nyitvatartásán belül lehet ({market.OpensAt:HH\\:mm}–{market.ClosesAt:HH\\:mm}).");
 
-        /// <summary>Foglalható-e most az idősáv (nem járt le, van hely, az árus aktív, a piac aznap nyitva van).</summary>
         public bool IsBookable(DateTime now) =>
             !HasEnded(now) && HasFreeCapacity()
             && Producer?.Market is { IsActive: true } market
@@ -67,22 +60,13 @@ namespace localmarket_preordersystem.Domain.Entity
 
         public bool HasEnded(DateTime now) => Date.Date.Add(EndTime.ToTimeSpan()) <= now;
 
-        /// <summary>
-        /// Átfedi-e ez az idősáv a megadott napi időablakot. Az egymáshoz csak érintkező sávok
-        /// (pl. 8–10 és 10–12) nem számítanak átfedésnek.
-        /// </summary>
         public bool Overlaps(DateTime date, TimeOnly startTime, TimeOnly endTime)
             => Date.Date == date.Date && StartTime < endTime && startTime < EndTime;
 
-        /// <summary>
-        /// Egy hely lefoglalása (pl. új Order létrehozásakor). Konkurens foglalás ellen a
-        /// BookedCount optimistic concurrency token (ld. PickupSlotConfiguration).
-        /// </summary>
         public void Book(DateTime now)
         {
             if (HasEnded(now))
                 throw new DomainException("Ez az átvételi időpont már lejárt.");
-            // a meghirdetés óta a piac vagy az árus állapota változhatott: foglaláskor újra ellenőrizzük
             var market = Producer?.Market
                 ?? throw new DomainException("Az idősáv árusa vagy piaca nincs betöltve, a foglalás nem ellenőrizhető.");
             if (!Producer.CanListProducts())
@@ -107,11 +91,6 @@ namespace localmarket_preordersystem.Domain.Entity
             BookedCount--;
         }
 
-        /// <summary>
-        /// Az idősáv módosítása. Lejárt idősáv nem módosítható; a kapacitás nem mehet a foglalások
-        /// száma alá; foglalt idősáv napja/időablaka nem mozgatható (a vevők erre az időre foglaltak).
-        /// A Producer.Market betöltése szükséges (nyitvatartási nap ellenőrzés).
-        /// </summary>
         public void Update(DateTime date, TimeOnly startTime, TimeOnly endTime, int capacity, DateTime now)
         {
             if (HasEnded(now))
@@ -145,7 +124,6 @@ namespace localmarket_preordersystem.Domain.Entity
             Capacity = capacity;
         }
 
-        /// <summary>Foglalt idősáv nem törölhető (a rendeléseket előbb le kell mondani / el kell utasítani).</summary>
         public void EnsureCanBeRemoved()
         {
             if (BookedCount > 0)

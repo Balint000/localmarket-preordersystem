@@ -5,11 +5,6 @@ using Microsoft.Extensions.Logging;
 
 namespace localmarket_preordersystem.Infrastructure.ExternalAPIs.Geocoding;
 
-/// <summary>
-/// Open-Meteo geocoding (kulcs nélkül). Az API településnév alapú keresésre való, ezért a cím
-/// vesszővel tagolt részeit hátulról előre próbáljuk (pl. "Fő tér 1, Zalaegerszeg" → "Zalaegerszeg", majd "Fő tér 1").
-/// Az időjárás kiegészítő adat: hibánál null a válasz, kivétel nem szivárog ki.
-/// </summary>
 internal sealed class OpenMeteoGeocodingService(HttpClient http, ILogger<OpenMeteoGeocodingService> logger) : IGeocodingService
 {
     public async Task<GeoPoint?> GeocodeAsync(string address, CancellationToken cancellationToken = default)
@@ -42,7 +37,6 @@ internal sealed class OpenMeteoGeocodingService(HttpClient http, ILogger<OpenMet
         for (var i = parts.Length - 1; i >= 0; i--)
             yield return parts[i];
 
-        // irányítószám/házszám nélküli változat: az első olyan szó, ami betűvel kezdődik
         var words = address.Split([' ', ','], StringSplitOptions.RemoveEmptyEntries)
             .Where(w => char.IsLetter(w[0]) && w.Length > 2);
         foreach (var word in words)

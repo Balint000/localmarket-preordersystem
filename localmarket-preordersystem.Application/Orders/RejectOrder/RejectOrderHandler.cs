@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.RejectOrder
 {
     public sealed record RejectOrderCommand(int OrderId, string Reason);
 
-    /// <summary>Az árus elutasítja a függő rendelést; készlet és idősáv-hely felszabadul.</summary>
     public sealed class RejectOrderHandler(IOrderRepository orders, IProductRepository products, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<OrderDto> HandleAsync(RejectOrderCommand command, CancellationToken ct = default)

@@ -11,19 +11,12 @@ using localmarket_preordersystem.Application.Common.Util;
 
 namespace localmarket_preordersystem.Application.Export.ExportPickingList
 {
-    /// <param name="ProducerId">Csak piacvezetőnél: egy árus listája; null = a piacnap összes árusa. Árusnál mindig a saját.</param>
     public sealed record ExportPickingListQuery(DateTime PickupDate, ExportFormat Format, int? ProducerId = null);
 
     public sealed record PickingLine(string Producer, string PickupTime, int OrderId, string Customer, string Product, string Unit, decimal Quantity, string Status);
     public sealed record PickingTotal(string Producer, string Product, string Unit, decimal Quantity);
-    /// <param name="PendingOrders">Még el nem fogadott (függő) rendelések száma: nincsenek a listán, előbb dönteni kell róluk.</param>
     public sealed record PickingListDto(DateTime PickupDate, IReadOnlyList<PickingLine> Lines, IReadOnlyList<PickingTotal> Totals, int PendingOrders);
 
-    /// <summary>
-    /// Csomagolólista egy átvételi napra: rendelésenként tételek (idősáv szerint) és termékenkénti összesítés.
-    /// Csak a vállalt (elfogadott, részben elfogadott, átvehető, illetve már lezárt átadású) rendelések kerülnek rá;
-    /// a függők számát külön jelzi. Az árus a sajátját, a piacvezető egy árusét vagy a teljes piacnapot kérheti le.
-    /// </summary>
     public sealed class ExportPickingListHandler(IOrderRepository orders, ICurrentUserService currentUser)
     {
         public async Task<ExportFile> HandleAsync(ExportPickingListQuery query, CancellationToken ct = default)

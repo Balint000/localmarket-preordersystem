@@ -3,8 +3,6 @@ using localmarket_preordersystem.Domain.Entity;
 
 namespace localmarket_preordersystem.Application.Markets.CreateMarket
 {
-    /// <param name="OpensAt">Nyitás (alapból 07:00).</param>
-    /// <param name="ClosesAt">Zárás (alapból 13:00).</param>
     public sealed record CreateMarketCommand(string Name, string Address, IReadOnlyList<DayOfWeek> OpeningDays, double? Latitude, double? Longitude, TimeOnly? OpensAt = null, TimeOnly? ClosesAt = null);
 
     public static class CreateMarketValidator

@@ -10,7 +10,6 @@ internal sealed class UnitOfWork(MarketDbContext context) : IUnitOfWork
 {
     public async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        // Új entitásról szóló naplóbejegyzés: az entitás azonosítója csak az INSERT után ismert.
         var pending = context.ChangeTracker.Entries<Logs>()
             .Where(e => e.State == EntityState.Added && e.Entity.IsPending())
             .Select(e => e.Entity)
@@ -21,7 +20,6 @@ internal sealed class UnitOfWork(MarketDbContext context) : IUnitOfWork
 
         if (!context.Database.IsRelational())
         {
-            // nem relációs (pl. memóriabeli) szolgáltatónál: mentés, azonosítók átvétele, újabb mentés
             var first = await SaveAsync(acceptAllChangesOnSuccess: true, cancellationToken);
             pending.ForEach(l => l.ResolvePending());
             return first + await SaveAsync(acceptAllChangesOnSuccess: true, cancellationToken);
@@ -34,10 +32,7 @@ internal sealed class UnitOfWork(MarketDbContext context) : IUnitOfWork
             return written;
         }
 
-        // Az entitás, a napló és a napló azonosítójának kitöltése EGY tranzakció: nem maradhat napló nélküli
-        // létrehozás, sem 0-s azonosítójú bejegyzés. EnableRetryOnFailure mellett a saját tranzakciót a
-        // végrehajtási stratégián belül kell nyitni; a változásokat csak a commit után fogadjuk el, így egy
-        // újrapróbálkozás a teljes mentést megismétli (EF Core ajánlott mintája).
+        // Entitás és napló egy tranzakcióban; retry miatt a változásokat csak a commit után fogadjuk el.
         var strategy = context.Database.CreateExecutionStrategy();
         var result = await strategy.ExecuteAsync(async ct =>
         {
@@ -59,7 +54,6 @@ internal sealed class UnitOfWork(MarketDbContext context) : IUnitOfWork
             var logId = log.Id;
             var entityId = log.EntityId;
             var userId = log.UserId;
-            // közvetlen UPDATE: a követett példányok "Added" állapotban maradnak a commitig
             await context.AuditLogs
                 .Where(l => l.Id == logId)
                 .ExecuteUpdateAsync(s => s

@@ -21,7 +21,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <!-- a SeedDemoData migráció termékképei: induláskor a képtárba másolódnak (Extensions/DemoImages) -->
       <None Update="DemoData\images\*.webp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     </ItemGroup>
 

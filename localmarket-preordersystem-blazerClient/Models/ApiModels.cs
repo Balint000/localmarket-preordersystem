@@ -1,8 +1,5 @@
 namespace localmarket_preordersystem.Models;
 
-// Az API DTO-inak kliensoldali tükre (JSON, camelCase). Az enumok névvel utaznak (a szerver JsonStringEnumConverter-t használ).
-
-/// <summary>A lapozott végpontok burkoló válasza (api: PagedResult).</summary>
 public sealed record PagedResponse<T>(IReadOnlyList<T> Items, int Total, int Page, int PageSize, int TotalPages);
 
 public sealed record AuthResult(string Token, DateTime ExpiresAtUtc, int UserId, string Role, int? ProducerId);
@@ -11,17 +8,14 @@ public sealed record RegisteredResult(int Id);
 public sealed record MarketInfo(int Id, string Name, string Address, bool IsActive, double? Latitude, double? Longitude, IReadOnlyList<string> OpeningDays,
     TimeOnly? OpensAt = null, TimeOnly? ClosesAt = null)
 {
-    /// <summary>Nyitvatartás szövegesen, pl. „07:00–13:00”.</summary>
     public string HoursText => OpensAt is { } o && ClosesAt is { } c ? $"{o:HH\\:mm}–{c:HH\\:mm}" : "nincs megadva";
 }
 public sealed record CategoryInfo(int Id, string Name, string Description);
 public sealed record AuditActorInfo(int Id, string Name, string Email, string Role);
-/// <summary>Egy mező a naplóbejegyzésben (régi → új). Changed=false: régi, teljes pillanatképben változatlan mező.</summary>
 public sealed record AuditChangeInfo(string Field, string? Old, string? New, bool Changed);
 public sealed record AuditLogInfo(int Id, int? UserId, string Action, string EntityName, int EntityId, string? OldValue, string? NewValue, DateTime CreatedAt,
     AuditActorInfo? Actor = null, string? EntityLabel = null, IReadOnlyList<AuditChangeInfo>? Changes = null);
 
-/// <summary>Naplószűrő (a /admin/audit oldal URL-jében is ez utazik, így a szűrt nézet linkelhető).</summary>
 public sealed record AuditQuery(string? EntityName = null, int? EntityId = null, string? Action = null, int? UserId = null, bool System = false,
     DateOnly? From = null, DateOnly? To = null, int Page = 1, int PageSize = 25);
 
@@ -51,11 +45,9 @@ public sealed record OrderInfo(
     PaymentInfo? Payment, IReadOnlyList<OrderItemInfo> Items,
     int? MarketId = null, string? MarketName = null, int? StallNumber = null)
 {
-    /// <summary>Még előtte álló átvétel (a térképen ezt kell megtalálni).</summary>
     public bool IsUpcoming => Status is "Pending" or "Accepted" or "PartiallyFulfilled" or "Ready";
 }
 
-// kérések
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RegisterCustomerRequest(string FirstName, string LastName, string Email, string Password, string PhoneNumber);
 public sealed record RegisterProducerRequest(string FirstName, string LastName, string Email, string Password, string PhoneNumber, string ProducerName, int MarketId, int StallNumber);
@@ -70,7 +62,6 @@ public sealed record ResolveRequest(string Decision, string? Note);
 public sealed record FulfilledLineRequest(int ProductId, decimal Quantity);
 public sealed record PartialRequest(IReadOnlyList<FulfilledLineRequest> Lines);
 
-// árus / admin / időjárás / riport DTO-k
 public sealed record ProducerInfo(int Id, string Name, int MarketId, int StallNumber, string Status, string? RejectionReason, DateTime RegisteredAt);
 public sealed record MarketWeatherInfo(int MarketId, string MarketName, DateTime Date, bool IsMarketOpen, bool ForecastAvailable, double? TemperatureMinC, double? TemperatureMaxC, double? PrecipitationMm, string? Description);
 public sealed record CancellationRateInfo(int TotalOrders, int CancelledOrders, int RejectedOrders, decimal Rate, int ExpiredOrders = 0);
@@ -78,15 +69,12 @@ public sealed record TopProductInfo(int ProductId, string ProductName, decimal T
 public sealed record VendorRevenueInfo(int ProducerId, string ProducerName, int OrderCount, decimal Revenue);
 public sealed record UnclaimedOrderInfo(int OrderId, int ProducerId, string ProducerName, int CustomerId, string CustomerName, DateTime PickupDate, decimal TotalAmount, string Status);
 
-// további kérések
 public sealed record CreateProductRequest(string Name, string? Description, IReadOnlyList<int> CategoryIds, IReadOnlyList<string> Allergies);
 public sealed record UpdateProductRequest(string Name, string? Description, IReadOnlyList<int> CategoryIds, IReadOnlyList<string> Allergies);
 public sealed record StockRequest(DateTime WeekDate, decimal Quantity, string Unit, decimal UnitPrice);
 public sealed record CreatePickupSlotRequest(DateTime Date, TimeOnly StartTime, TimeOnly EndTime, int Capacity);
-/// <summary>A standot a piacvezető osztja ki: a StallNumber elhagyható (null), módosítani nem lehet.</summary>
 public sealed record UpdateMyProducerRequest(string Name, int? StallNumber = null);
 
-// --- piac-elrendezés (felülnézeti térkép)
 public sealed record StallInfo(int Number, int X, int Y, int Width, int Height, string? Label, int? ProducerId, string? ProducerName, string? ProducerStatus);
 public sealed record UnassignedProducerInfo(int ProducerId, string ProducerName, int PreviousStallNumber, string Reason);
 public sealed record MarketLayoutInfo(int MarketId, string MarketName, int Columns, int Rows, IReadOnlyList<StallInfo> Stalls, IReadOnlyList<UnassignedProducerInfo> UnassignedProducers);

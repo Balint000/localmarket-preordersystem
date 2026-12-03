@@ -33,7 +33,7 @@ public sealed class GlobalExceptionHandler(
             DbUpdateException { InnerException: PostgresException { SqlState: "23505" } } => (409, "Már létező adat"),
             DbUpdateException { InnerException: PostgresException { SqlState: "23514" or "23503" or "22001" or "22003" or "23502" } } => (400, "Érvénytelen adat"),
             DbUpdateException { InnerException: PostgresException { SqlState: "40001" or "40P01" } } => (409, "Párhuzamos módosítás"),
-            // az EF a tranziens adatbázis-hibát InvalidOperationException-be csomagolja (belül NpgsqlException), ez valóban 503
+            // Tranziens adatbázis-hiba: 503.
             DbUpdateException or NpgsqlException or TimeoutException or InvalidOperationException { InnerException: NpgsqlException }
                 => (503, "Az adatbázis átmenetileg nem elérhető"),
             JsonException or BadHttpRequestException => (400, "Hibás kérés"),

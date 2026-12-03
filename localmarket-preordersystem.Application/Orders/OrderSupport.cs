@@ -8,13 +8,11 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Orders
 {
-    /// <summary>A rendelés-use case-ek közös, apró segédei: betöltés, hozzáférés-ellenőrzés, készlet-felszabadítás, napló.</summary>
     internal static class OrderSupport
     {
         public static async Task<Order> LoadAsync(IOrderRepository orders, int orderId, CancellationToken ct)
             => await orders.GetByIdAsync(orderId, ct) ?? throw new NotFoundException($"Nem található rendelés: {orderId}.");
 
-        /// <summary>Az árus csak a SAJÁT rendeléseit kezelheti (a ProducerId a tokenből jön).</summary>
         public static void RequireProducerOwns(Order order, ICurrentUserService user)
         {
             var producerId = user.RequireProducerId();
@@ -22,7 +20,6 @@ namespace localmarket_preordersystem.Application.Orders
                 throw new ForbiddenAccessException("Csak a saját rendeléseidet kezelheted.");
         }
 
-        /// <summary>Megtekintés: a rendelés vevője, az érintett árus vagy a piacvezető.</summary>
         public static void RequireCanView(Order order, ICurrentUserService user)
         {
             var userId = user.RequireUserId();
@@ -33,7 +30,6 @@ namespace localmarket_preordersystem.Application.Orders
                 throw new ForbiddenAccessException("Ehhez a rendeléshez nincs hozzáférésed.");
         }
 
-        /// <summary>Lefoglalt készlet visszaadása; teljes lemondásnál az idősáv-hely is felszabadul.</summary>
         public static async Task ReleaseAsync(IProductRepository products, Order order, IReadOnlyList<ReservedItem> released, bool releaseSlot, CancellationToken ct)
         {
             if (released.Count > 0)
@@ -47,10 +43,6 @@ namespace localmarket_preordersystem.Application.Orders
                 order.PickupSlot.Release();
         }
 
-        /// <summary>
-        /// Státuszváltás naplózása. Részleges teljesítésnél a tételek és a végösszeg előző állapota is megadható,
-        /// így a naplóban látszik, miből mennyit vállalt az árus. Az indoklás / vitatási megjegyzés kísérő adat.
-        /// </summary>
         public static async Task AuditStatusAsync(IAuditLogRepository audit, ICurrentUserService user, string action, Order order, OrderStatus before, CancellationToken ct,
             IReadOnlyList<string>? itemsBefore = null, decimal? totalBefore = null)
         {

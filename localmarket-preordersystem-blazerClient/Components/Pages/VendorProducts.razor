@@ -121,7 +121,6 @@
         {
             var r = await Catalog.ProductsOfProducerAsync(pid);
             if (r.IsSuccess) _products = r.Value!; else _problem = r.Problem;
-            // a visszajelzés kiegészítő: hiba esetén egyszerűen nem jelenik meg
             var review = await Vendor.StockReviewAsync();
             _review = review.IsSuccess ? review.Value! : [];
         }

@@ -10,7 +10,6 @@ namespace localmarket_preordersystem.Application.Orders.DisputeOrder
 {
     public sealed record DisputeOrderCommand(int OrderId, string Note);
 
-    /// <summary>Vitatás: a rendelés vevője vagy az érintett árus jelezheti; a piacvezető dönt róla.</summary>
     public sealed class DisputeOrderHandler(IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<OrderDto> HandleAsync(DisputeOrderCommand command, CancellationToken ct = default)

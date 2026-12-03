@@ -7,11 +7,6 @@ namespace localmarket_preordersystem.Application.Users.SetUserActive
 {
     public sealed record SetUserActiveCommand(int UserId, bool IsActive);
 
-    /// <summary>
-    /// Felhasználói fiók letiltása / újraengedélyezése (csak piacvezető). A letiltás azonnal hat: az API
-    /// minden kérésnél ellenőrzi a fiók állapotát, így a még érvényes token is elutasításra kerül.
-    /// Saját fiók és az utolsó aktív piacvezető nem tiltható le.
-    /// </summary>
     public sealed class SetUserActiveHandler(IUserRepository users, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<UserDto> HandleAsync(SetUserActiveCommand command, CancellationToken ct = default)

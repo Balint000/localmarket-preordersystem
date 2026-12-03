@@ -1,4 +1,3 @@
-@* A rendelés útja az állapotgép mentén (Domain/Entity/Order.cs). Csak megjelenítés: az átmeneteket a backend dönti el. *@
 <div class="lm-card">
     <ol class="lm-progress" aria-label="A rendelés állapota">
         @foreach (var step in Steps)
@@ -18,7 +17,6 @@
 
 @code {
     [Parameter, EditorRequired] public string Status { get; set; } = "";
-    /// <summary>Az árus nézete más teendőt mutat, mint a vásárlóé.</summary>
     [Parameter] public bool ForVendor { get; set; }
     [Parameter] public bool ShowHint { get; set; } = true;
 
@@ -28,7 +26,6 @@
     {
         get
         {
-            // a "boldog út" lépései; a lezáró hibás állapotok a megfelelő helyen váltják ki a következőt
             var accepted = Status == "PartiallyFulfilled" ? "Részben elfogadva" : "Elfogadva";
             var index = Status switch
             {
@@ -41,7 +38,6 @@
 
             if (index >= 0)
             {
-                // az "index"-edik lépés már megtörtént, az utána következőre várunk
                 string Css(int i) => i <= index ? "done" : i == index + 1 ? "current" : "";
                 yield return new("Leadva", "receipt", Css(0));
                 yield return new(accepted, "check", Css(1));

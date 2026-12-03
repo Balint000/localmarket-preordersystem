@@ -6,13 +6,8 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Orders.CancelOrder
 {
-    /// <param name="Reason">Árusnál és piacvezetőnél kötelező (a vevő látja); vevőnél nem kötelező, a naplóba kerül.</param>
     public sealed record CancelOrderCommand(int OrderId, string? Reason = null);
 
-    /// <summary>
-    /// Lemondás. A vevő a sajátját a lemondási határidőig (<see cref="OrderPolicy"/>), az árus a saját és a
-    /// piacvezető bármelyik aktív rendelést indoklással, az átvételi idősáv végéig. Készlet és idősáv-hely visszakerül.
-    /// </summary>
     public sealed class CancelOrderHandler(
         IOrderRepository orders,
         IProductRepository products,
@@ -52,7 +47,6 @@ namespace localmarket_preordersystem.Application.Orders.CancelOrder
                 held = order.CancelByCustomer(now, policy.CustomerCancellationCutoff);
             }
 
-            // a lemondás csak aktív (helyet foglaló) állapotból lehetséges, így az idősáv-hely is felszabadul
             await OrderSupport.ReleaseAsync(products, order, held, releaseSlot: true, ct);
             await audit.RecordAsync(currentUser, "OrderCancelled", "Order", order.Id,
                 new { Status = before },

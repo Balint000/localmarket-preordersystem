@@ -4,7 +4,6 @@ using localmarket_preordersystem.Application.Common.Interfaces;
 
 namespace localmarket_preordersystem.Application.Users.GetMyProfile
 {
-    /// <summary>A bejelentkezett felhasználó saját adatai — szerepkörtől és (árusnál) jóváhagyási státusztól függetlenül.</summary>
     public sealed class GetMyProfileHandler(IUserRepository users, ICurrentUserService currentUser)
     {
         public async Task<UserDto> HandleAsync(CancellationToken ct = default)

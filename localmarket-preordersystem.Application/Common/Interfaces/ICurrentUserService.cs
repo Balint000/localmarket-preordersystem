@@ -8,7 +8,6 @@ namespace localmarket_preordersystem.Application.Common.Interfaces
         int? UserId { get; }
         Role? Role { get; }
 
-        /// <summary>Csak Producer szerepkörnél </summary>
         int? ProducerId { get; }
     }
 }

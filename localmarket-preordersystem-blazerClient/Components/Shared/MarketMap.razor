@@ -1,6 +1,3 @@
-@* A piac felülnézeti térképe (csak megjelenítés). Minden árus saját színt kap (ProducerColor), a neve a
-   standon és a jelmagyarázatban is ezzel a színnel jelenik meg, így a vevő gyorsan megtalálja.
-   A kiemelt standok (pl. ahonnan a vevő rendelt) keretet és rövid pulzálást kapnak, hogy azonnal látszódjanak. *@
 @if (Layout is null || Layout.Stalls.Count == 0)
 {
     <p class="small text-muted mb-0">A piac elrendezése még nincs megadva.</p>
@@ -51,15 +48,11 @@ else
 
 @code {
     [Parameter, EditorRequired] public MarketLayoutInfo? Layout { get; set; }
-    /// <summary>Egy kiemelt stand (pl. a termék árusáé).</summary>
     [Parameter] public int? Highlight { get; set; }
-    /// <summary>Több kiemelt stand (pl. a vevő összes közelgő átvétele).</summary>
     [Parameter] public IReadOnlyCollection<int>? HighlightMany { get; set; }
     [Parameter] public bool ShowNames { get; set; } = true;
     [Parameter] public bool ShowLegend { get; set; } = true;
-    /// <summary>Kiemelés esetén a jelmagyarázatban csak a kiemelt árusok legyenek.</summary>
     [Parameter] public bool OnlyHighlightedInLegend { get; set; }
-    /// <summary>A jelmagyarázatban az árus neve a kínálatára mutasson.</summary>
     [Parameter] public bool LinkProducers { get; set; } = true;
     [Parameter] public bool Compact { get; set; }
 

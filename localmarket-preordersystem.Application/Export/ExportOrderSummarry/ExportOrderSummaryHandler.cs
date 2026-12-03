@@ -14,7 +14,6 @@ namespace localmarket_preordersystem.Application.Export.ExportOrderSummary
 {
     public sealed record ExportOrderSummaryQuery(int OrderId, ExportFormat Format);
 
-    /// <summary>Egy rendelés összesítője JSON vagy CSV formában. Vevő (saját), érintett árus, piacvezető.</summary>
     public sealed class ExportOrderSummaryHandler(IOrderRepository orders, ICurrentUserService currentUser)
     {
         public async Task<ExportFile> HandleAsync(ExportOrderSummaryQuery query, CancellationToken ct = default)

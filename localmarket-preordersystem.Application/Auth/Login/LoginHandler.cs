@@ -3,11 +3,7 @@ using localmarket_preordersystem.Application.Common.Interfaces;
 
 namespace localmarket_preordersystem.Application.Auth.Login
 {
-    /// <summary>
-    /// Bejelentkezés. Tudatosan UGYANAZT az üzenetet dobja "nincs ilyen e-mail" és
-    /// "hibás jelszó" esetén is (AuthenticationException) — így a hibaüzenetből nem
-    /// deríthető ki, hogy egy adott e-mail cím regisztrálva van-e a rendszerben.
-    /// </summary>
+    // Ismeretlen e-mail és hibás jelszó esetén ugyanaz az üzenet, hogy ne derüljön ki, létezik-e a fiók.
     public sealed class LoginHandler
     {
         private readonly IUserRepository _userRepository;

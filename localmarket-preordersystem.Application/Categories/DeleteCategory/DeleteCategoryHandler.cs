@@ -7,10 +7,6 @@ namespace localmarket_preordersystem.Application.Categories.DeleteCategory
 {
     public sealed record DeleteCategoryCommand(int CategoryId);
 
-    /// <summary>
-    /// Kategória törlése. Csak piacvezető; naplózott. Használatban lévő kategória nem törölhető:
-    /// a termékeknek legalább egy kategóriába kell tartozniuk (ld. Product invariáns).
-    /// </summary>
     public sealed class DeleteCategoryHandler(ICategoryRepository categories, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task HandleAsync(DeleteCategoryCommand command, CancellationToken ct = default)

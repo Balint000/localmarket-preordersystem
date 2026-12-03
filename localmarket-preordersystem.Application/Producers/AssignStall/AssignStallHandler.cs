@@ -5,14 +5,8 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Producers.AssignStall
 {
-    /// <param name="StallNumber">A kiosztandó stand; 0 = a kiosztás törlése.</param>
-    /// <param name="Swap">Ha a stand foglalt: true esetén a két árus helyet cserél, különben 409.</param>
     public sealed record AssignStallCommand(int ProducerId, int StallNumber, bool Swap = false);
 
-    /// <summary>
-    /// Fix stand kiosztása egy árusnak (piacvezető). A stand a piac elrendezésében létezzen, és piaconként
-    /// egy standon egy árus lehet. Csere esetén a stand korábbi árusa az áthelyezett árus régi standját kapja.
-    /// </summary>
     public sealed class AssignStallHandler(IProducerRepository producers, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<ProducerDto> HandleAsync(AssignStallCommand command, CancellationToken ct = default)
@@ -40,11 +34,10 @@ namespace localmarket_preordersystem.Application.Producers.AssignStall
                 {
                     if (!command.Swap)
                         throw new ConflictException($"A(z) {command.StallNumber}. standot már {occupant.Name} kapta. Válaszd a cserét, vagy előbb vedd el tőle.");
-                    occupant.AssignStall(previous); // a régi stand (vagy 0) az előző árusé lesz
+                    occupant.AssignStall(previous);
                     await audit.RecordAsync(currentUser, "ProducerStallAssigned", "Producer", occupant.Id,
                         new { StallNumber = command.StallNumber }, new { StallNumber = previous, SwappedWith = producer.Id }, ct);
                 }
-                // a követett példányt módosítjuk (a lista ugyanazt a példányt adja vissza, ha már be volt töltve)
                 (marketProducers.FirstOrDefault(p => p.Id == producer.Id) ?? producer).AssignStall(command.StallNumber);
             }
             else

@@ -5,7 +5,6 @@ using localmarket_preordersystem.Application.Common.Validation;
 
 namespace localmarket_preordersystem.Application.Users.UpdateMyProfile
 {
-    /// <summary>A bejelentkezett felhasználó saját nevének és telefonszámának módosítása (az e-mail és a szerepkör nem módosítható).</summary>
     public sealed class UpdateMyProfileHandler(IUserRepository users, IAuditLogRepository audit, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
     {
         public async Task<UserDto> HandleAsync(UpdateMyProfileCommand command, CancellationToken ct = default)

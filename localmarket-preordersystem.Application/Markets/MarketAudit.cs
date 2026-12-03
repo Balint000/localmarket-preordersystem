@@ -2,7 +2,6 @@ using localmarket_preordersystem.Domain.Entity;
 
 namespace localmarket_preordersystem.Application.Markets
 {
-    /// <summary>A piac naplózott, összevethető állapota (a nyitvatartási napok hétfőtől rendezve).</summary>
     internal static class MarketAudit
     {
         public static object Snapshot(Market m) => new

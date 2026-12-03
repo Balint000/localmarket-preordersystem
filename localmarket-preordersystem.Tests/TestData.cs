@@ -3,14 +3,11 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Tests;
 
-/// <summary>Tesztadat-építők. A "most" rögzített: 2026-11-16, hétfő 10:00 (helyi idő).</summary>
 internal static class TestData
 {
     public static readonly DateTime Now = new(2026, 11, 16, 10, 0, 0);
     public static readonly DateTime Saturday = new(2026, 11, 21);
-    /// <summary>Az átvétel napja, az idősáv (9–12) közben.</summary>
     public static readonly DateTime OnPickupDay = new(2026, 11, 21, 10, 0, 0);
-    /// <summary>Az idősáv vége után.</summary>
     public static readonly DateTime AfterPickup = new(2026, 11, 21, 13, 0, 0);
     public static readonly TimeSpan Cutoff = TimeSpan.FromHours(12);
 
@@ -34,7 +31,6 @@ internal static class TestData
     public static PickupSlot Slot(Producer producer, int capacity = 2)
         => PickupSlot.Create(producer, Saturday, new TimeOnly(9, 0), new TimeOnly(12, 0), capacity);
 
-    /// <summary>Egy tételes (2 kg alma) függő rendelés fizetéssel.</summary>
     public static (Order Order, Product Product, PickupSlot Slot) PendingOrder(decimal quantity = 2m)
     {
         var producer = ApprovedProducer();
@@ -45,7 +41,6 @@ internal static class TestData
         return (order, product, slot);
     }
 
-    /// <summary>Lezárt (átvett) rendelés, amit utána vitatni lehet.</summary>
     public static (Order Order, Product Product, PickupSlot Slot) PickedUpOrder()
     {
         var data = PendingOrder();

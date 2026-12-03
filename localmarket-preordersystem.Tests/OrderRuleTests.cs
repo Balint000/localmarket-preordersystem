@@ -10,10 +10,8 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Tests;
 
-/// <summary>Időkorlátok, lejárat, vita csak átadás után, foglalás a piac állapota szerint.</summary>
 public class OrderTimeRuleTests
 {
-    // az idősáv szombat 9–12; a vevői lemondási határidő elfogadott rendelésnél péntek 21:00
     private static readonly DateTime FridayEvening = new(2026, 11, 20, 20, 0, 0);
     private static readonly DateTime FridayLate = new(2026, 11, 20, 22, 0, 0);
     private static readonly DateTime SaturdayAfterStart = new(2026, 11, 21, 9, 30, 0);
@@ -32,7 +30,6 @@ public class OrderTimeRuleTests
     [Fact]
     public void Unclosed_handover_can_be_disputed_after_the_slot_ended()
     {
-        // az árus nem jelölte az átadást: a vevő az idősáv után vitát nyithat (különben a rendelés beragadna)
         var (order, _, _) = TestData.PendingOrder();
         order.Accept(TestData.Now);
         order.MarkReady(TestData.Now);
@@ -63,7 +60,7 @@ public class OrderTimeRuleTests
     public void Customer_can_cancel_a_pending_order_until_the_slot_starts()
     {
         var (late, _, _) = TestData.PendingOrder();
-        late.CancelByCustomer(FridayLate, TestData.Cutoff); // még nem fogadták el: a határidő nem vonatkozik rá
+        late.CancelByCustomer(FridayLate, TestData.Cutoff);
         Assert.Equal(OrderStatus.Cancelled, late.Status);
 
         var (started, _, _) = TestData.PendingOrder();

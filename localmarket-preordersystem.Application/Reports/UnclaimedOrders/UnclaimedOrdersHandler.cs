@@ -8,7 +8,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Reports.UnclaimedOrders
 {
-    /// <summary>Át nem vett rendelés: NotPickedUp, vagy elfogadott/kész, de az átvételi idősáv már lejárt.</summary>
     public sealed record UnclaimedOrderDto(int OrderId, int ProducerId, string ProducerName, int CustomerId, string CustomerName, DateTime PickupDate, decimal TotalAmount, string Status);
     public sealed record UnclaimedOrdersQuery(DateTime? From = null, DateTime? To = null);
 

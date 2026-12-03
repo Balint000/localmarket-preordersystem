@@ -8,21 +8,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// hitelesítési állapot: egy közös szolgáltatás, amit az AuthenticationStateProvider is használ
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthorizationCore();
 builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, PassThroughAuthorizationHandler>();
 builder.Services.AddScoped<AuthStateService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthStateService>());
 
-// az API címe konfigurációból jön (Api:BaseUrl), docker-compose-ban: Api__BaseUrl
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"];
 if (string.IsNullOrWhiteSpace(apiBaseUrl) || !Uri.TryCreate(apiBaseUrl, UriKind.Absolute, out var apiBaseUri))
 {
     throw new InvalidOperationException("Az 'Api:BaseUrl' konfiguráció hiányzik vagy érvénytelen (pl. http://localhost:5205). Állítsd be az appsettings.Development.json-ban vagy az Api__BaseUrl környezeti változóval.");
 }
 
-// a böngésző által elérhető cím (képekhez); alapértelmezés: ugyanaz, mint az Api:BaseUrl
 var publicBaseUrl = builder.Configuration["Api:PublicBaseUrl"];
 builder.Services.AddSingleton(new ApiUrls(string.IsNullOrWhiteSpace(publicBaseUrl) ? apiBaseUri.ToString() : publicBaseUrl));
 

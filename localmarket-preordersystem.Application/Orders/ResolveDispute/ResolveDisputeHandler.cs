@@ -12,7 +12,6 @@ namespace localmarket_preordersystem.Application.Orders.ResolveDispute
 
     public sealed record ResolveDisputeCommand(int OrderId, DisputeDecision Decision, string? Note);
 
-    /// <summary>A piacvezető lezárja a vitatott rendelést (átvettnek tekinti vagy lemondja; utóbbinál a teljesített fizetés visszatérül).</summary>
     public sealed class ResolveDisputeHandler(IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<OrderDto> HandleAsync(ResolveDisputeCommand command, CancellationToken ct = default)

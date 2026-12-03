@@ -1,5 +1,4 @@
-﻿@* Küldés közben letiltja magát, így a dupla beküldés nem fordulhat elő. *@
-<button type="@(OnClick.HasDelegate ? "button" : "submit")" class="btn @CssClass" disabled="@(Busy || Disabled)" @onclick="OnClick" aria-busy="@Busy">
+﻿<button type="@(OnClick.HasDelegate ? "button" : "submit")" class="btn @CssClass" disabled="@(Busy || Disabled)" @onclick="OnClick" aria-busy="@Busy">
     @if (Busy)
     {
         <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>

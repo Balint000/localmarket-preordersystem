@@ -101,7 +101,6 @@
                             {
                                 var action = AuditLabels.Action(l.Action);
                                 IReadOnlyList<AuditChangeInfo> all = l.Changes ?? Array.Empty<AuditChangeInfo>();
-                                // üres → üres (pl. nem kitöltött mező egy létrehozásnál) nem mond semmit
                                 IReadOnlyList<AuditChangeInfo> changes = all.Where(c => c.Changed && (c.Old is { Length: > 0 } || c.New is { Length: > 0 })).ToList();
                                 var unchanged = all.Count(c => !c.Changed);
                                 var expanded = _expanded.Contains(l.Id);
@@ -219,7 +218,6 @@
 @code {
     private static readonly int[] PageSizes = [25, 50, 100];
 
-    // A szűrő az URL-ben él: így a nézet linkelhető (pl. az árusok listájáról "Előzmények"), és a Vissza gomb is működik.
     [SupplyParameterFromQuery(Name = "entity")] public string? EntityQuery { get; set; }
     [SupplyParameterFromQuery(Name = "id")] public int? IdQuery { get; set; }
     [SupplyParameterFromQuery(Name = "action")] public string? ActionQuery { get; set; }
@@ -266,7 +264,7 @@
         _loading = true; _problem = null;
         var query = _q;
         var r = await Admin.AuditAsync(query);
-        if (query != _q) return; // közben újabb szűrés indult
+        if (query != _q) return;
         if (r.IsSuccess) { _page = r.Value; _loaded = query; _expanded.Clear(); }
         else _problem = r.Problem;
         _loading = false;
@@ -315,7 +313,6 @@
         if (!_expanded.Remove(id)) _expanded.Add(id);
     }
 
-    /// <summary>Típusváltáskor a kiválasztott művelet csak akkor marad, ha az új típushoz tartozik.</summary>
     private static string? ActionFits(string? action, string entity)
         => action is not null && AuditLabels.Action(action).Entity == entity ? action : null;
 

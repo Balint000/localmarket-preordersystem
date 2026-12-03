@@ -5,10 +5,6 @@ namespace localmarket_preordersystem.Application.PickupSlots
 {
     internal static class PickupSlotSupport
     {
-        /// <summary>
-        /// Egy árusnak egy napon nem lehet két, egymást átfedő idősávja (pl. 8–10 és 9–11).
-        /// Az érintkező sávok (8–10 és 10–12) megengedettek. Módosításnál a saját sávot ki kell hagyni.
-        /// </summary>
         public static async Task EnsureNoOverlapAsync(
             IPickupSlotRepository slots, int producerId, DateTime date, TimeOnly startTime, TimeOnly endTime,
             int? excludeSlotId, CancellationToken ct)

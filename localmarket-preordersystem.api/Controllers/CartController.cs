@@ -22,7 +22,6 @@ public class CartController : ControllerBase
     public async Task<IActionResult> Add(AddToCartCommand command, AddToCartHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(command, ct));
 
-    // FE: Quantity must respect the product unit (e.g. whole numbers for pieces).
     [HttpPut("items/{productId:int}")]
     public async Task<IActionResult> Update(int productId, QuantityRequest body, UpdateCartItemHandler handler, CancellationToken ct)
         => Ok(await handler.HandleAsync(new UpdateCartItemCommand(productId, body.Quantity), ct));

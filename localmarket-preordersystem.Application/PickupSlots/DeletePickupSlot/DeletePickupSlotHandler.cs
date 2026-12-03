@@ -6,10 +6,6 @@ namespace localmarket_preordersystem.Application.PickupSlots.DeletePickupSlot
 {
     public sealed record DeletePickupSlotCommand(int SlotId);
 
-    /// <summary>
-    /// Átvételi idősáv törlése — az árus csak a SAJÁTJÁT törölheti. Foglalt idősáv nem törölhető,
-    /// és az sem, amelyre valaha rendelés hivatkozott (rendelési előzmények épsége).
-    /// </summary>
     public sealed class DeletePickupSlotHandler(IPickupSlotRepository slots, IOrderRepository orders, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task HandleAsync(DeletePickupSlotCommand command, CancellationToken ct = default)

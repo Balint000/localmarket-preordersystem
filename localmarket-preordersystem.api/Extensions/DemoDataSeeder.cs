@@ -6,10 +6,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace localmarket_preordersystem.api.Extensions;
 
-/// <summary>
-/// Bemutató mintaadatok (csak Development): 2 piac, 20 árus, 38 termék, vevők és rendelések minden állapotban.
-/// Additív módban (Seed:Extend=true) a meglévő adatot nem törli, csak a hiányzó elemeket pótolja.
-/// </summary>
 public static class DemoDataSeeder
 {
     private record DemoProducer(int MarketIndex, string Email, string FirstName, string LastName, string StallName, int Stall);
@@ -41,7 +37,6 @@ public static class DemoDataSeeder
         ("Zsófia", "Tamás", "tamas.zsofia@localmarket.test"),
     ];
 
-    // Az első 8 árus az 1. piacon (1–8. stand), a következő 12 a 2. piacon (1–12. stand)
     private static readonly DemoProducer[] ProducerData =
     [
         new(0, "kovacs.gazdasag@localmarket.test", "Péter", "Kovács", "Kovács Gazdaság", 1),
@@ -111,7 +106,6 @@ public static class DemoDataSeeder
         new(19, "Kelkáposzta", "Tavaszi", "Zöldség", None, 30, Units.Kilogram, 600),
     ];
 
-    // Rendelések: minden állapotból legalább egy, a riportokhoz és a vitás nézethez
     private static readonly DemoOrder[] Orders =
     [
         new(0, 0, 0, Scenario.Pending, ("Paradicsom", 2), ("Paprika", 1)),
@@ -143,13 +137,11 @@ public static class DemoDataSeeder
 
     public static async Task SeedAsync(MarketDbContext db, IPasswordHasher hasher, string password, bool additive = false)
     {
-        // Alapesetben csak üres adatbázisnál fut; additív módban a hiányzó elemeket pótolja
         if (!additive && await db.Producers.AnyAsync()) return;
 
         var passwordHash = hasher.Hash(password);
         var now = DateTime.Now;
 
-        // Piacok: a második csak akkor jön létre, ha még nincs
         var market1 = await db.Markets.OrderBy(m => m.Id).FirstAsync();
         var market2 = await db.Markets.FirstOrDefaultAsync(m => m.Name == "Győri Termelői Piac");
         if (market2 is null)
@@ -163,7 +155,6 @@ public static class DemoDataSeeder
             db.Markets.Add(market2);
         }
 
-        // Hiányzó kategóriák
         var existingCategories = await db.Categories.Select(c => c.Name).ToListAsync();
         foreach (var (name, description) in ExtraCategories.Where(c => !existingCategories.Contains(c.Name)))
             db.Categories.Add(Category.Create(name, description));
@@ -174,7 +165,6 @@ public static class DemoDataSeeder
         var marketDays = markets.Select(m => NextOpeningDay(m, DateTime.Today)).ToArray();
         var users = await db.Users.ToDictionaryAsync(u => u.Email);
 
-        // Vevők: a meglévő megmarad, a hiányzó létrejön
         var customers = new List<User>();
         foreach (var (first, last, email) in CustomerData)
         {
@@ -187,7 +177,6 @@ public static class DemoDataSeeder
             customers.Add(c);
         }
 
-        // Árusok: név alapján párosít; a már foglalt standot nem veszi el (0 = nincs kiosztva)
         var existingProducers = await db.Producers.ToListAsync();
         var takenStalls = existingProducers
             .Where(p => p.StallNumber > 0)
@@ -218,7 +207,6 @@ public static class DemoDataSeeder
         }
         await db.SaveChangesAsync();
 
-        // Termékek és heti készlet: csak ami hiányzik
         var existingProducts = await db.Products.Include(p => p.WeeklyStocks).ToListAsync();
         var productsByName = new Dictionary<string, Product>();
         foreach (var p in Products)
@@ -239,7 +227,6 @@ public static class DemoDataSeeder
         }
         await db.SaveChangesAsync();
 
-        // Átvételi idősávok: csak ha az árusnak még nincs a piacnapra
         var slotsByProducer = new Dictionary<int, PickupSlot[]>();
         for (var i = 0; i < producers.Count; i++)
         {
@@ -262,7 +249,6 @@ public static class DemoDataSeeder
         }
         await db.SaveChangesAsync();
 
-        // Rendelések: csak ha a vevőnek még nincs rendelése az adott árusnál
         foreach (var o in Orders)
         {
             var producer = producers[o.ProducerIndex];
@@ -291,7 +277,6 @@ public static class DemoDataSeeder
                     break;
                 case Scenario.Partial:
                 {
-                    // az első tételből 1 egységgel kevesebbet vállal az árus
                     var fulfilled = lines.ToDictionary(l => l.Product.Id, l => l.Quantity);
                     fulfilled[lines[0].Product.Id] = lines[0].Quantity - 1;
                     order.AcceptPartially(fulfilled, now);

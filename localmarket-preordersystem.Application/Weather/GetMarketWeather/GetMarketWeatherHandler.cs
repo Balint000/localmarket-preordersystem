@@ -14,11 +14,6 @@ namespace localmarket_preordersystem.Application.Weather.GetMarketWeather
         int MarketId, string MarketName, DateTime Date, bool IsMarketOpen, bool ForecastAvailable,
         double? TemperatureMinC, double? TemperatureMaxC, double? PrecipitationMm, string? Description);
 
-    /// <summary>
-    /// Időjárás a piac napjára. Ha a piachoz nincs koordináta, a cím alapján keresünk helyet (geokódolás);
-    /// ha az sem sikerül, vagy a külső szolgáltatás nem elérhető, a válasz ForecastAvailable=false
-    /// (a rendelés nem függ tőle, ezért nem hiba).
-    /// </summary>
     public sealed class GetMarketWeatherHandler(IMarketRepository markets, IWeatherService weather, IGeocodingService geocoding)
     {
         public async Task<MarketWeatherDto> HandleAsync(GetMarketWeatherQuery query, CancellationToken ct = default)
@@ -39,7 +34,6 @@ namespace localmarket_preordersystem.Application.Weather.GetMarketWeather
             }
             catch (HttpRequestException)
             {
-                // a külső szolgáltatás hibája nem akadályozhatja a használatot
             }
 
             return forecast is null
@@ -51,7 +45,6 @@ namespace localmarket_preordersystem.Application.Weather.GetMarketWeather
 
     public static class WeatherDescriptions
     {
-        /// <summary>WMO időjárás-kód (Open-Meteo) magyar leírása.</summary>
         public static string FromWmoCode(int code) => code switch
         {
             0 => "Derült",

@@ -16,10 +16,6 @@ namespace localmarket_preordersystem.Application.PickupSlots.UpdatePickupSlot
             .ThrowIfInvalid();
     }
 
-    /// <summary>
-    /// Átvételi idősáv módosítása — az árus csak a SAJÁTJÁT módosíthatja. A szabályok (lejárt nem
-    /// módosítható, foglalt nem mozgatható, a kapacitás nem mehet a foglalások alá) a PickupSlot.Update-ben vannak.
-    /// </summary>
     public sealed class UpdatePickupSlotHandler(IPickupSlotRepository slots, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser, TimeProvider time)
     {
         public async Task<PickupSlotDto> HandleAsync(UpdatePickupSlotCommand command, CancellationToken ct = default)

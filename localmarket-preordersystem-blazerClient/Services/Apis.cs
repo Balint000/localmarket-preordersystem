@@ -2,8 +2,6 @@ using localmarket_preordersystem.Models;
 
 namespace localmarket_preordersystem.Services;
 
-// Vékony, típusos kliensek a végpontok fölött. A Razor komponensek csak ezeket hívják.
-
 public sealed class AuthApi(ApiClient api)
 {
     public Task<ApiResult<AuthResult>> LoginAsync(LoginRequest r, CancellationToken ct = default) => api.PostAsync<AuthResult>("api/auth/login", r, ct);
@@ -43,7 +41,6 @@ public sealed class CatalogApi(ApiClient api)
     public Task<ApiResult<IReadOnlyList<PickupSlotInfo>>> PickupSlotsAsync(int producerId, CancellationToken ct = default) => api.GetAsync<IReadOnlyList<PickupSlotInfo>>($"api/pickup-slots?producerId={producerId}", ct);
 }
 
-/// <summary>Kosár-API és a navbar számlálóját tápláló megosztott állapot.</summary>
 public sealed class CartService(ApiClient api)
 {
     public event Action? Changed;
@@ -68,7 +65,7 @@ public sealed class OrdersApi(ApiClient api, CartService cart)
     public async Task<ApiResult<IReadOnlyList<OrderInfo>>> PlaceAsync(PlaceOrderRequest r, CancellationToken ct = default)
     {
         var result = await api.PostAsync<IReadOnlyList<OrderInfo>>("api/orders", r, ct);
-        if (result.IsSuccess) cart.Reset(); // a szerver a rendelés után kiüríti a kosarat
+        if (result.IsSuccess) cart.Reset();
         return result;
     }
 
@@ -94,7 +91,6 @@ public sealed class OrdersApi(ApiClient api, CartService cart)
     private static string StatusQuery(string? status) => string.IsNullOrEmpty(status) ? "" : "?status=" + Uri.EscapeDataString(status);
 }
 
-/// <summary>Árus-oldali műveletek: termék, készlet, átvételi időpont, saját adatok.</summary>
 public sealed class VendorApi(ApiClient api)
 {
     public Task<ApiResult<ProductInfo>> CreateProductAsync(CreateProductRequest r) => api.PostAsync<ProductInfo>("api/products", r);
@@ -104,7 +100,6 @@ public sealed class VendorApi(ApiClient api)
     public Task<ApiResult<ProducerInfo>> GetMineAsync(CancellationToken ct = default) => api.GetAsync<ProducerInfo>("api/producers/me", ct);
     public Task<ApiResult<ProducerInfo>> UpdateMineAsync(UpdateMyProducerRequest r) => api.PutAsync<ProducerInfo>("api/producers/me", r, default);
     public Task<ApiResult<ProductInfo>> SetImageAsync(int id, string fileName, string contentType, byte[] content) => api.PutFileAsync<ProductInfo>($"api/products/{id}/image", fileName, contentType, content);
-    /// <summary>Árus: saját termék törlése (aktív rendelés nélkül). Piacvezető: bármelyik, indoklással (az aktív rendeléseket lemondja).</summary>
     public Task<ApiResult<DeleteProductResult>> DeleteProductAsync(int id, string? reason = null)
         => api.DeleteAsync<DeleteProductResult>($"api/products/{id}" + (string.IsNullOrWhiteSpace(reason) ? "" : "?reason=" + Uri.EscapeDataString(reason)));
     public Task<ApiResult<IReadOnlyList<StockReviewLine>>> StockReviewAsync(int weeks = 4, CancellationToken ct = default)
@@ -114,7 +109,6 @@ public sealed class VendorApi(ApiClient api)
     public Task<ApiResult<ProductInfo>> DeleteImageAsync(int id) => api.DeleteAsync<ProductInfo>($"api/products/{id}/image");
 }
 
-/// <summary>Admin-műveletek: árusok jóváhagyása, piacok, kategóriák, riportok.</summary>
 public sealed class AdminApi(ApiClient api)
 {
     public Task<ApiResult<ProducerInfo>> ApproveProducerAsync(int id) => api.PostAsync<ProducerInfo>($"api/producers/{id}/approve");

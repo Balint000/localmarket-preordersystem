@@ -1,6 +1,5 @@
 namespace localmarket_preordersystem.Domain.ValueObject;
 
-// egy darab item status
 public enum OrderItemStatus
 {
     Pending = 1,

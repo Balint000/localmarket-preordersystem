@@ -8,21 +8,12 @@ namespace localmarket_preordersystem.Application.Producers.StockReview
 {
     public enum StockVerdict { SoldOut = 1, HighLeftover = 2, NoOrders = 3, Balanced = 4 }
 
-    /// <param name="Offered">A hétre meghirdetett mennyiség.</param>
-    /// <param name="Ordered">Ténylegesen lefoglalt (rendelt, a lemondások és a részleges teljesítés hiánya nélkül).</param>
-    /// <param name="Leftover">Ami a hét végére megmaradt (meghirdetett − rendelt).</param>
-    /// <param name="SellThrough">Rendelt / meghirdetett (0–1).</param>
     public sealed record StockReviewLineDto(
         int ProductId, string ProductName, DateTime WeekStartDate, string Unit,
         decimal Offered, decimal Ordered, decimal Leftover, decimal SellThrough, string Verdict, string Hint);
 
-    /// <summary>
-    /// Visszajelzés az árusnak a lezárt hetekről (a hét utolsó piacnapja után): termékenként mennyit hirdetett meg,
-    /// mennyit rendeltek, mennyi maradt — és javaslat a következő hétre (kevesebb is elég / több is elkelne).
-    /// </summary>
     public sealed class GetMyStockReviewHandler(IProductRepository products, ICurrentUserService currentUser, TimeProvider time)
     {
-        /// <summary>Ennél kisebb kihasználtságnál jelezzük, hogy legközelebb kevesebb is elég lehet.</summary>
         public const decimal HighLeftoverThreshold = 0.5m;
 
         public async Task<IReadOnlyList<StockReviewLineDto>> HandleAsync(int weeks = 4, CancellationToken ct = default)

@@ -5,7 +5,6 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Categories.UpdateCategory
 {
-    /// <summary>Kategória átnevezése / leírásának módosítása. Csak piacvezető; naplózott.</summary>
     public sealed class UpdateCategoryHandler(ICategoryRepository categories, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<CategoryDto> HandleAsync(UpdateCategoryCommand command, CancellationToken ct = default)

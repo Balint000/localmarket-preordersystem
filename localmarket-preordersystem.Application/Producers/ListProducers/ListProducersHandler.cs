@@ -9,7 +9,6 @@ namespace localmarket_preordersystem.Application.Producers.ListProducers
 {
     public sealed record ListProducersQuery(ProducerStatus? Status = null, int? MarketId = null);
 
-    /// <summary>Piacvezető minden státuszt lát (jóváhagyási sor); mindenki más csak a jóváhagyott árusokat.</summary>
     public sealed class ListProducersHandler(IProducerRepository producers, ICurrentUserService currentUser)
     {
         public async Task<IReadOnlyList<ProducerDto>> HandleAsync(ListProducersQuery query, CancellationToken ct = default)

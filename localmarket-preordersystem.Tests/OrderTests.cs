@@ -14,7 +14,7 @@ public class OrderTests
         Assert.Equal(OrderStatus.Pending, order.Status);
         Assert.Equal(1, slot.BookedCount);
         Assert.Equal(2m, product.GetStockForWeek(TestData.Saturday)!.ReservedQuantity);
-        Assert.Equal(1000m, order.TotalAmount);          // 2 kg x 500 Ft
+        Assert.Equal(1000m, order.TotalAmount);
         Assert.Equal(1000m, order.Payment!.Amount);
         Assert.True(order.HoldsReservations);
     }
@@ -117,8 +117,8 @@ public class OrderTests
     public void Invalid_transition_is_rejected()
     {
         var (order, _, _) = TestData.PendingOrder();
-        Assert.Throws<DomainException>(() => order.MarkReady(TestData.Now));             // Pending -> Ready nem engedett
-        Assert.Throws<DomainException>(() => order.MarkPickedUp(TestData.OnPickupDay));  // Pending -> PickedUp nem engedett
+        Assert.Throws<DomainException>(() => order.MarkReady(TestData.Now));
+        Assert.Throws<DomainException>(() => order.MarkPickedUp(TestData.OnPickupDay));
     }
 
     [Fact]
@@ -136,8 +136,6 @@ public class OrderTests
         var (order, _, _) = TestData.PickedUpOrder();
         Assert.Throws<DomainException>(() => order.Dispute("", TestData.AfterPickup));
     }
-
-    // --- regresszió: a vitatott rendelést csak a piacvezető zárhatja le ---
 
     [Fact]
     public void Disputed_order_cannot_be_cancelled_by_the_normal_cancel_path()
@@ -175,7 +173,6 @@ public class OrderTests
     [Fact]
     public void Resolve_dispute_as_picked_up_completes_a_pending_payment()
     {
-        // NotPickedUp -> Disputed útvonal: a fizetés még függőben van
         var (order, _, _) = TestData.PendingOrder();
         order.Accept(TestData.Now);
         order.MarkNotPickedUp(TestData.AfterPickup);

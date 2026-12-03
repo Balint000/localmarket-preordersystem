@@ -2,8 +2,6 @@
 
 namespace localmarket_preordersystem.Application.Markets.UpdateMarket
 {
-    /// <param name="OpensAt">Nyitás; null = marad a jelenlegi.</param>
-    /// <param name="ClosesAt">Zárás; null = marad a jelenlegi.</param>
     public sealed record UpdateMarketCommand(int MarketId, string Name, string Address, IReadOnlyList<DayOfWeek> OpeningDays, double? Latitude, double? Longitude, bool IsActive, TimeOnly? OpensAt = null, TimeOnly? ClosesAt = null);
 
     public static class UpdateMarketValidator

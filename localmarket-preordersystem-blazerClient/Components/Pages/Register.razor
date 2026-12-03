@@ -130,7 +130,6 @@
     private readonly Dictionary<string, string> _producerFieldErrors = new();
     private bool _producer, _marketsLoading, _busy;
 
-    // egyszerű jelző (hossz + karakterfajták); nem biztonsági ellenőrzés, a szabályt a backend kényszeríti
     private string _pwPreview = "";
 
     private int PasswordLevel
@@ -186,7 +185,6 @@
 
         if (result.IsSuccess)
         {
-            // a backend regisztráció után nem ad tokent, ezért a bejelentkezéshez irányítunk
             Toasts.Success(_producer
                 ? "Sikeres regisztráció. A piacvezető jóváhagyása után hirdethetsz termékeket – addig is bejelentkezhetsz."
                 : "Sikeres regisztráció, most már bejelentkezhetsz.");
