@@ -60,6 +60,8 @@ Az API induláskor lefuttatja a migrációkat (`MIGRATE_ON_STARTUP=true`), és l
 | Vásárló | `vevo@localmarket.test` | `CUSTOMER_PASSWORD` (alapból `Customer123!`) |
 
 A termelőt a regisztrációs oldalon lehet felvenni, majd az admin jóváhagyja az „Árusok” oldalon.
+
+Bemutató adatok: a `SeedDemoData` migráció a meglévő adatbázisba is betölti őket (a következő API-indításkor, adatvesztés nélkül): 2 piac, 22 árus, 39 termék (12 képpel), 8 vásárló, kb. 175 rendelés minden állapotban az elmúlt két és a következő piacnapra, kitöltött auditnapló. Fiókok és részletek: [docs/DEMO_DATA.md](docs/DEMO_DATA.md).
 Az alapértelmezett jelszavak csak bemutatóra valók, éles környezetben állítsd át őket.
 
 ## Fejlesztés Docker nélkül
