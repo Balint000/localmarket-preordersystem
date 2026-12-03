@@ -10,6 +10,7 @@ namespace localmarket_preordersystem.Application.Products.DeleteProductImage
     public sealed class DeleteProductImageHandler(
         IProductRepository products,
         IImageStorage images,
+        IAuditLogRepository audit,
         IUnitOfWork uow,
         ICurrentUserService currentUser,
         TimeProvider time)
@@ -27,6 +28,8 @@ namespace localmarket_preordersystem.Application.Products.DeleteProductImage
             if (previous is not null)
             {
                 product.ClearImage();
+                await audit.RecordAsync(currentUser, "ProductImageRemoved", "Product", product.Id,
+                    new { HasImage = true }, new { HasImage = false }, ct);
                 await uow.SaveChangesAsync(ct);
                 await images.DeleteAsync(previous, ct);
             }

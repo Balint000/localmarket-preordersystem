@@ -1,87 +1,334 @@
 @page "/admin/audit"
 @attribute [Authorize(Roles = "Admin")]
 @inject AdminApi Admin
+@inject NavigationManager Nav
 
 <PageTitle>Napló – LocalMarket</PageTitle>
 
-<PageContainer Title="Auditnapló" Subtitle="A rendelések, termékek, árusok és piacok módosításainak nyoma">
+<PageContainer Title="Auditnapló" Subtitle="Ki, mikor és mit módosított: rendelések, termékek, árusok, fiókok és piacok, mezőről mezőre">
     <ChildContent>
-        <div class="lm-filterbar">
-            <div class="row g-2 align-items-end">
-                <div class="col-sm-6 col-md-4">
-                    <label class="form-label" for="audit-entity">Entitás típusa</label>
-                    <select id="audit-entity" class="form-select" value="@_entity" @onchange="OnEntityChanged">
-                        <option value="">Mind</option>
-                        @foreach (var e in Entities) { <option value="@e">@e</option> }
+        <div class="lm-filterbar lm-audit-filters">
+            <div class="lm-pills scroll" role="group" aria-label="Szűrés az érintett adat típusa szerint">
+                <button type="button" class="lm-pill" aria-pressed="@Pressed(Entity is null)" @onclick="() => Go(_q with { EntityName = null, EntityId = null, Action = null, Page = 1 })">Mind</button>
+                @foreach (var e in AuditLabels.Entities)
+                {
+                    var key = e.Key;
+                    <button type="button" class="lm-pill" aria-pressed="@Pressed(Entity == key)" @onclick="() => Go(_q with { EntityName = key, EntityId = null, Action = ActionFits(_q.Action, key), Page = 1 })">@e.Filter</button>
+                }
+            </div>
+
+            <div class="lm-audit-filter-grid">
+                <div>
+                    <label class="form-label" for="audit-action">Művelet</label>
+                    <select id="audit-action" class="form-select" value="@(_q.Action ?? "")" @onchange="OnActionChanged">
+                        <option value="">Bármilyen művelet</option>
+                        @foreach (var group in AuditLabels.Actions.Where(a => Entity is null || a.Entity == Entity).GroupBy(a => a.Entity))
+                        {
+                            <optgroup label="@AuditLabels.EntityFilter(group.Key)">
+                                @foreach (var a in group) { <option value="@a.Code">@a.Label</option> }
+                            </optgroup>
+                        }
                     </select>
                 </div>
+                <div>
+                    <label class="form-label" for="audit-actor">Végrehajtó</label>
+                    <select id="audit-actor" class="form-select" value="@(_q.System ? "system" : "")" @onchange="OnActorKindChanged">
+                        <option value="">Bárki</option>
+                        <option value="system">Csak automatikus folyamat</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="audit-from">Ettől a naptól</label>
+                    <input id="audit-from" type="date" class="form-control" value="@DateValue(_q.From)" max="@DateValue(_q.To)" @onchange="e => OnDateChanged(e, isFrom: true)" />
+                </div>
+                <div>
+                    <label class="form-label" for="audit-to">Eddig a napig</label>
+                    <input id="audit-to" type="date" class="form-control" value="@DateValue(_q.To)" min="@DateValue(_q.From)" @onchange="e => OnDateChanged(e, isFrom: false)" />
+                </div>
             </div>
+
+            @if (HasFilters)
+            {
+                <div class="lm-audit-active" aria-label="Aktív szűrők">
+                    @if (_q.EntityId is { } id)
+                    {
+                        <span class="lm-audit-token">
+                            Egy @AuditLabels.EntitySingular(_q.EntityName ?? "") előzményei: <strong>@(SubjectLabel ?? $"#{id}")</strong>
+                            <button type="button" aria-label="Egy elem előzményeinek szűrése kikapcsolva" @onclick="() => Go(_q with { EntityId = null, Page = 1 })"><Icon Name="x" Size="14" /></button>
+                        </span>
+                    }
+                    @if (_q.UserId is { } uid)
+                    {
+                        <span class="lm-audit-token">
+                            Végrehajtó: <strong>@(ActorFilterLabel ?? $"felhasználó #{uid}")</strong>
+                            <button type="button" aria-label="Végrehajtó szerinti szűrés kikapcsolva" @onclick="() => Go(_q with { UserId = null, Page = 1 })"><Icon Name="x" Size="14" /></button>
+                        </span>
+                    }
+                    <button type="button" class="btn btn-link btn-sm lm-audit-clear" @onclick="() => Go(new AuditQuery(PageSize: _q.PageSize))"><Icon Name="filter-x" Size="16" />Minden szűrő törlése</button>
+                </div>
+            }
         </div>
 
-        @if (_loading) { <LoadingIndicator /> }
+        @if (_loading && _page is null) { <LoadingIndicator /> }
         else if (_problem is not null) { <ErrorMessage Problem="_problem" OnRetry="LoadAsync" /> }
-        else if (_page is null || _page.Items.Count == 0) { <EmptyState Title="Nincs naplóbejegyzés" IconName="history" Text="Ehhez a szűréshez még nem tartozik rögzített módosítás." /> }
+        else if (_page is null || _page.Items.Count == 0)
+        {
+            <EmptyState Title="Nincs ilyen naplóbejegyzés" IconName="history"
+                        Text="@(HasFilters ? "Ehhez a szűréshez nem tartozik rögzített módosítás. Bővítsd az időszakot, vagy töröld a szűrőket." : "Még nem történt naplózott módosítás.")">
+                @if (HasFilters)
+                {
+                    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => Go(new AuditQuery(PageSize: _q.PageSize))">Szűrők törlése</button>
+                }
+            </EmptyState>
+        }
         else
         {
-            <div class="table-responsive">
-                <table class="table lm-table">
-                    <thead><tr><th>Időpont</th><th>Művelet</th><th>Entitás</th><th>Felhasználó</th><th>Változás</th></tr></thead>
-                    <tbody>
-                    @foreach (var l in _page.Items)
-                    {
-                        <tr>
-                            <td class="text-nowrap">@l.CreatedAt.ToLocalTime().ToString("yyyy. MM. dd. HH:mm", System.Globalization.CultureInfo.InvariantCulture)</td>
-                            <td><span class="lm-chip mb-0">@l.Action</span></td>
-                            <td>@l.EntityName #@l.EntityId</td>
-                            <td>@(l.UserId?.ToString() ?? "–")</td>
-                            <td class="small text-break">
-                                @if (!string.IsNullOrWhiteSpace(l.OldValue)) { <div><span class="text-muted">régi:</span> @l.OldValue</div> }
-                                @if (!string.IsNullOrWhiteSpace(l.NewValue)) { <div><span class="text-muted">új:</span> @l.NewValue</div> }
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
+            <p class="lm-audit-count" aria-live="polite">
+                <strong>@_page.Total</strong> bejegyzés, legújabb elöl
+                @if (_page.TotalPages > 1) { <span class="text-muted">(@_page.Page. oldal / @_page.TotalPages)</span> }
+            </p>
+
+            <div class="lm-audit @(_loading ? "is-refreshing" : "")" aria-busy="@(_loading ? "true" : "false")">
+                @foreach (var day in _page.Items.GroupBy(l => l.CreatedAt.ToLocalTime().Date))
+                {
+                    <section class="lm-audit-day" aria-label="@AuditLabels.DayHeading(day.Key, DateTime.Today)">
+                        <h2 class="lm-audit-day-title">
+                            @AuditLabels.DayHeading(day.Key, DateTime.Today)
+                            @if ((DateTime.Today - day.Key).Days is 0 or 1) { <span>@Labels.DateLong(day.Key)</span> }
+                        </h2>
+                        <ol class="lm-audit-list">
+                            @foreach (var l in day)
+                            {
+                                var action = AuditLabels.Action(l.Action);
+                                IReadOnlyList<AuditChangeInfo> all = l.Changes ?? Array.Empty<AuditChangeInfo>();
+                                // üres → üres (pl. nem kitöltött mező egy létrehozásnál) nem mond semmit
+                                IReadOnlyList<AuditChangeInfo> changes = all.Where(c => c.Changed && (c.Old is { Length: > 0 } || c.New is { Length: > 0 })).ToList();
+                                var unchanged = all.Count(c => !c.Changed);
+                                var expanded = _expanded.Contains(l.Id);
+                                <li class="lm-audit-entry @AuditLabels.KindClass(action.Kind)">
+                                    <time class="lm-audit-time" datetime="@l.CreatedAt.ToString("o")" title="@Labels.DateTimeText(l.CreatedAt.ToLocalTime())">@l.CreatedAt.ToLocalTime().ToString("HH:mm")</time>
+                                    <div class="lm-audit-card">
+                                        <div class="lm-audit-head">
+                                            <span class="lm-audit-action">@action.Label</span>
+                                            <button type="button" class="lm-audit-subject" title="Csak ennek az elemnek az előzményei"
+                                                    @onclick="() => Go(_q with { EntityName = l.EntityName, EntityId = l.EntityId, Action = null, Page = 1 })">
+                                                @(l.EntityLabel ?? $"{AuditLabels.EntitySingular(l.EntityName)} #{l.EntityId}")
+                                                @if (l.EntityLabel is not null) { <span>@AuditLabels.EntitySingular(l.EntityName) #@l.EntityId</span> }
+                                            </button>
+                                        </div>
+
+                                        @if (changes.Count > 0 || (expanded && unchanged > 0))
+                                        {
+                                            <dl class="lm-audit-changes">
+                                                @foreach (var c in (expanded ? all : changes))
+                                                {
+                                                    var oldText = AuditLabels.Value(l.EntityName, c.Field, c.Old);
+                                                    var newText = AuditLabels.Value(l.EntityName, c.Field, c.New);
+                                                    <div class="@(c.Changed ? "" : "is-same")">
+                                                        <dt>@AuditLabels.Field(c.Field)</dt>
+                                                        <dd>
+                                                            @if (AuditLabels.IsList(c.Field))
+                                                            {
+                                                                @if (c.Old is not null && c.New is not null && c.Changed)
+                                                                {
+                                                                    <ul class="lm-audit-lines is-old">@foreach (var x in AuditLabels.Lines(c.Old)) { <li>@x</li> }</ul>
+                                                                    <span class="lm-audit-arrow"><Icon Name="arrow-right" Size="14" /><span class="visually-hidden"> helyett </span></span>
+                                                                }
+                                                                <ul class="lm-audit-lines">@foreach (var x in AuditLabels.Lines(c.New ?? c.Old)) { <li>@x</li> }</ul>
+                                                            }
+                                                            else if (c.Old is not null && c.New is not null && c.Changed)
+                                                            {
+                                                                <del title="Előző érték">@(oldText ?? "nincs megadva")</del>
+                                                                <span class="lm-audit-arrow"><Icon Name="arrow-right" Size="14" /><span class="visually-hidden"> helyett </span></span>
+                                                                <ins title="Új érték">@(newText ?? "nincs megadva")</ins>
+                                                            }
+                                                            else if (c.New is null && c.Old is not null && c.Changed && l.NewValue is not null)
+                                                            {
+                                                                <del title="Előző érték">@(oldText ?? "nincs megadva")</del>
+                                                                <span class="lm-audit-arrow"><Icon Name="arrow-right" Size="14" /><span class="visually-hidden"> helyett </span></span>
+                                                                <ins class="is-empty">nincs megadva</ins>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="@((newText ?? oldText) is null ? "is-empty" : "")">@(newText ?? oldText ?? "nincs megadva")</span>
+                                                            }
+                                                        </dd>
+                                                    </div>
+                                                }
+                                            </dl>
+                                        }
+                                        else if (l.OldValue is null && l.NewValue is null)
+                                        {
+                                            <p class="lm-audit-note">@NoDetailText(l.Action)</p>
+                                        }
+
+                                        <div class="lm-audit-foot">
+                                            @if (l.UserId is { } actorId)
+                                            {
+                                                <button type="button" class="lm-audit-actor" title="Csak ennek a felhasználónak a műveletei"
+                                                        @onclick="() => Go(_q with { UserId = actorId, System = false, Page = 1 })">
+                                                    <span class="lm-audit-avatar" aria-hidden="true">@AuditLabels.Initials(l.Actor)</span>
+                                                    <span>@AuditLabels.ActorName(l.Actor, l.UserId)</span>
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="lm-audit-actor is-system"><span class="lm-audit-avatar" aria-hidden="true"><Icon Name="clock" Size="13" /></span><span>Rendszer</span></span>
+                                            }
+                                            <span class="lm-audit-role">@AuditLabels.ActorRole(l.Actor, l.UserId)@if (l.Actor is not null) { <text>, @l.Actor.Email</text> }</span>
+
+                                            <span class="lm-audit-tools">
+                                                @if (unchanged > 0)
+                                                {
+                                                    <button type="button" class="btn btn-link btn-sm" aria-expanded="@(expanded ? "true" : "false")" @onclick="() => Toggle(l.Id)">
+                                                        @(expanded ? "Csak a változások" : $"+{unchanged} változatlan mező")
+                                                    </button>
+                                                }
+                                            </span>
+                                            @if (l.OldValue is not null || l.NewValue is not null)
+                                            {
+                                                <details class="lm-audit-raw">
+                                                    <summary>Nyers adat</summary>
+                                                    @if (l.OldValue is not null) { <div><span>Előtte</span><code>@l.OldValue</code></div> }
+                                                    @if (l.NewValue is not null) { <div><span>Utána</span><code>@l.NewValue</code></div> }
+                                                </details>
+                                            }
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    </section>
+                }
             </div>
 
             <div class="lm-pager">
-                <button class="btn btn-outline-secondary btn-sm" disabled="@(_page.Page <= 1)" @onclick="() => GoToAsync(_page.Page - 1)"><Icon Name="chevron-left" Size="16" />Előző</button>
-                <span class="small text-muted">@_page.Page. oldal, összesen @_page.Total bejegyzés</span>
-                <button class="btn btn-outline-secondary btn-sm" disabled="@(_page.Page * _page.PageSize >= _page.Total)" @onclick="() => GoToAsync(_page.Page + 1)">Következő<Icon Name="chevron-right" Size="16" /></button>
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(_page.Page <= 1 || _loading)" @onclick="() => Go(_q with { Page = _page.Page - 1 })"><Icon Name="chevron-left" Size="16" />Újabbak</button>
+                <label class="small text-muted d-flex align-items-center gap-2" for="audit-size">
+                    Oldalanként
+                    <select id="audit-size" class="form-select form-select-sm w-auto" value="@_q.PageSize" @onchange="OnPageSizeChanged">
+                        @foreach (var s in PageSizes) { <option value="@s">@s</option> }
+                    </select>
+                </label>
+                <button class="btn btn-outline-secondary btn-sm" disabled="@(_page.Page >= _page.TotalPages || _loading)" @onclick="() => Go(_q with { Page = _page.Page + 1 })">Régebbiek<Icon Name="chevron-right" Size="16" /></button>
             </div>
         }
     </ChildContent>
 </PageContainer>
 
 @code {
-    private static readonly string[] Entities = ["Order", "Product", "Producer", "Market", "Category", "PickupSlot", "User"];
+    private static readonly int[] PageSizes = [25, 50, 100];
 
+    // A szűrő az URL-ben él: így a nézet linkelhető (pl. az árusok listájáról "Előzmények"), és a Vissza gomb is működik.
+    [SupplyParameterFromQuery(Name = "entity")] public string? EntityQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] public int? IdQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "action")] public string? ActionQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "user")] public int? UserQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "system")] public bool? SystemQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "from")] public string? FromQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "to")] public string? ToQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "page")] public int? PageQuery { get; set; }
+    [SupplyParameterFromQuery(Name = "size")] public int? SizeQuery { get; set; }
+
+    private AuditQuery _q = new();
+    private AuditQuery? _loaded;
     private PagedResponse<AuditLogInfo>? _page;
     private ApiProblem? _problem;
     private bool _loading = true;
-    private string _entity = "";
-    private int _pageNumber = 1;
+    private readonly HashSet<int> _expanded = [];
 
-    protected override async Task OnInitializedAsync() => await LoadAsync();
+    private string? Entity => _q.EntityName;
+    private bool HasFilters => _q with { Page = 1, PageSize = 25 } != new AuditQuery();
 
-    private async Task OnEntityChanged(ChangeEventArgs e)
+    private string? SubjectLabel => _page?.Items.FirstOrDefault(l => l.EntityName == _q.EntityName && l.EntityId == _q.EntityId)?.EntityLabel;
+    private string? ActorFilterLabel => _page?.Items.FirstOrDefault(l => l.UserId == _q.UserId)?.Actor?.Name;
+
+    protected override async Task OnParametersSetAsync()
     {
-        _entity = e.Value?.ToString() ?? "";
-        _pageNumber = 1;
-        await LoadAsync();
-    }
+        var entity = AuditLabels.Entities.Any(e => e.Key == EntityQuery) ? EntityQuery : null;
+        _q = new AuditQuery(
+            EntityName: entity,
+            EntityId: entity is not null && IdQuery is > 0 ? IdQuery : null,
+            Action: string.IsNullOrWhiteSpace(ActionQuery) ? null : ActionQuery,
+            UserId: SystemQuery == true ? null : UserQuery,
+            System: SystemQuery == true,
+            From: ParseDate(FromQuery),
+            To: ParseDate(ToQuery),
+            Page: Math.Max(1, PageQuery ?? 1),
+            PageSize: PageSizes.Contains(SizeQuery ?? 0) ? SizeQuery!.Value : 25);
 
-    private async Task GoToAsync(int page)
-    {
-        _pageNumber = Math.Max(1, page);
-        await LoadAsync();
+        if (_q != _loaded)
+            await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
         _loading = true; _problem = null;
-        var r = await Admin.AuditAsync(string.IsNullOrEmpty(_entity) ? null : _entity, _pageNumber);
-        if (r.IsSuccess) _page = r.Value; else _problem = r.Problem;
+        var query = _q;
+        var r = await Admin.AuditAsync(query);
+        if (query != _q) return; // közben újabb szűrés indult
+        if (r.IsSuccess) { _page = r.Value; _loaded = query; _expanded.Clear(); }
+        else _problem = r.Problem;
         _loading = false;
     }
+
+    private void Go(AuditQuery q)
+    {
+        var p = new Dictionary<string, object?>
+        {
+            ["entity"] = q.EntityName,
+            ["id"] = q.EntityName is null ? null : q.EntityId,
+            ["action"] = q.Action,
+            ["user"] = q.System ? null : q.UserId,
+            ["system"] = q.System ? true : null,
+            ["from"] = DateValue(q.From),
+            ["to"] = DateValue(q.To),
+            ["page"] = q.Page > 1 ? q.Page : null,
+            ["size"] = q.PageSize != 25 ? q.PageSize : null,
+        };
+        Nav.NavigateTo(Nav.GetUriWithQueryParameters(Nav.ToAbsoluteUri("admin/audit").ToString(), p.Where(kv => kv.Value is not null).ToDictionary(kv => kv.Key, kv => kv.Value)));
+    }
+
+    private void OnActionChanged(ChangeEventArgs e)
+    {
+        var code = e.Value?.ToString();
+        var entity = string.IsNullOrEmpty(code) ? _q.EntityName : AuditLabels.Action(code).Entity;
+        Go(_q with { Action = string.IsNullOrEmpty(code) ? null : code, EntityName = string.IsNullOrEmpty(entity) ? _q.EntityName : entity, Page = 1 });
+    }
+
+    private void OnActorKindChanged(ChangeEventArgs e)
+        => Go(_q with { System = e.Value?.ToString() == "system", UserId = null, Page = 1 });
+
+    private void OnDateChanged(ChangeEventArgs e, bool isFrom)
+    {
+        var d = ParseDate(e.Value?.ToString());
+        Go(isFrom ? _q with { From = d, Page = 1 } : _q with { To = d, Page = 1 });
+    }
+
+    private void OnPageSizeChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var size)) Go(_q with { PageSize = size, Page = 1 });
+    }
+
+    private void Toggle(int id)
+    {
+        if (!_expanded.Remove(id)) _expanded.Add(id);
+    }
+
+    /// <summary>Típusváltáskor a kiválasztott művelet csak akkor marad, ha az új típushoz tartozik.</summary>
+    private static string? ActionFits(string? action, string entity)
+        => action is not null && AuditLabels.Action(action).Entity == entity ? action : null;
+
+    private static string NoDetailText(string action) => action switch
+    {
+        "UserPasswordChanged" => "A jelszó módosult. Biztonsági okból sem a régi, sem az új jelszó nem kerül a naplóba.",
+        _ => "Ehhez a művelethez nem tartozik mezőszintű részlet."
+    };
+
+    private static string Pressed(bool value) => value ? "true" : "false";
+
+    private static string? DateValue(DateOnly? d) => d?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static DateOnly? ParseDate(string? s)
+        => DateOnly.TryParseExact(s, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d : null;
 }

@@ -172,7 +172,7 @@ req POST "/api/orders/$ORDER4_ID/cancel" "$ADMIN" '{"reason":"Elmarad a piacnap"
 
 echo "== Nyitvatartás változása után a meghirdetett idősáv nem foglalható"
 if [[ "$TODAY_DOW" != "Saturday" ]]; then
-  MARKET_ONLY_TODAY="$(echo "$MARKET_ORIGINAL" | jq -c --arg d "$TODAY_DOW" '.openingDays = [$d]')"
+  MARKET_ONLY_TODAY="$(echo "$MARKET_ORIGINAL" | jq -c --arg d "$TODAY_DOW" '.openingDays = [$d] | .opensAt = "00:00:00" | .closesAt = "23:59:00"')"
   req PUT "/api/markets/$MARKET_ID" "$ADMIN" "$MARKET_ONLY_TODAY"; expect 200 "a szombat kivétele a nyitvatartásból"
   req GET "/api/pickup-slots?producerId=$PRODUCER_ID"; expect 200 "idősávok listája"
   assert_eq "$(echo "$BODY" | jq --argjson s "$SLOT_ID" '[.[] | select(.id==$s)][0].isBookable')" false "a szombati idősáv nem foglalható"
@@ -254,6 +254,10 @@ assert_eq "$(echo "$BODY" | jq '.items | length')" 0 "más piac szűrője üres"
 echo "== Admin"
 req GET /api/audit "$ADMIN"; expect 200 "auditnapló"
 [[ "$(echo "$BODY" | jq '.items | length')" -gt 0 ]] || { echo "HIBA: üres auditnapló"; exit 1; }
+# a regisztráció is naplózott, a bejegyzés olvasható (végrehajtó neve, mezőlista)
+req GET "/api/audit?action=UserRegistered&pageSize=5" "$ADMIN"; expect 200 "auditnapló szűrése műveletre"
+[[ "$(echo "$BODY" | jq '[.items[] | select(.entityId > 0 and .actor != null and (.changes | length) > 0)] | length')" -gt 0 ]] \
+  || { echo "HIBA: a regisztráció naplóbejegyzése hiányos"; exit 1; }
 req GET /api/audit "$CUSTOMER"; expect 403 "az auditnapló vevőnek tiltott"
 req GET /api/orders/disputed "$CUSTOMER"; expect 403 "a vitatott lista vevőnek tiltott"
 

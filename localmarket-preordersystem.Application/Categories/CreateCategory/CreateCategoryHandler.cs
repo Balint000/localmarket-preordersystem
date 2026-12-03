@@ -7,7 +7,7 @@ using localmarket_preordersystem.Domain.ValueObject;
 
 namespace localmarket_preordersystem.Application.Categories.CreateCategory
 {
-    public sealed class CreateCategoryHandler(ICategoryRepository categories, IUnitOfWork uow, ICurrentUserService currentUser)
+    public sealed class CreateCategoryHandler(ICategoryRepository categories, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<CategoryDto> HandleAsync(CreateCategoryCommand command, CancellationToken ct = default)
         {
@@ -19,6 +19,8 @@ namespace localmarket_preordersystem.Application.Categories.CreateCategory
 
             var category = Category.Create(command.Name, command.Description ?? string.Empty);
             await categories.AddAsync(category, ct);
+            await audit.RecordCreatedAsync(currentUser, "CategoryCreated", "Category", () => category.Id,
+                new { category.Name, category.Description }, cancellationToken: ct);
             await uow.SaveChangesAsync(ct);
             return CategoryDto.From(category);
         }

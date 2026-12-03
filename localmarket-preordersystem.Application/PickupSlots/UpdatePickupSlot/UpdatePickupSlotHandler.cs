@@ -35,13 +35,13 @@ namespace localmarket_preordersystem.Application.PickupSlots.UpdatePickupSlot
             await PickupSlotSupport.EnsureNoOverlapAsync(slots, producerId, command.Date, command.StartTime, command.EndTime, slot.Id, ct);
 
             var now = time.GetLocalNow().DateTime;
-            var before = PickupSlotDto.From(slot, now);
+            var before = PickupSlotAudit.Snapshot(slot);
             slot.Update(command.Date, command.StartTime, command.EndTime, command.Capacity, now);
-            var after = PickupSlotDto.From(slot, now);
 
-            await audit.RecordAsync(currentUser, "PickupSlotUpdated", "PickupSlot", slot.Id, before, after, ct);
+            await audit.RecordChangesAsync(currentUser, "PickupSlotUpdated", "PickupSlot", slot.Id,
+                AuditChanges.Between(before, PickupSlotAudit.Snapshot(slot)), ct);
             await uow.SaveChangesAsync(ct);
-            return after;
+            return PickupSlotDto.From(slot, now);
         }
     }
 }

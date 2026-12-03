@@ -31,10 +31,12 @@ namespace localmarket_preordersystem.Application.Orders.AcceptOrderPartially
             AcceptOrderPartiallyValidator.Validate(command);
 
             var before = order.Status;
+            var itemsBefore = OrderAudit.Items(order);
+            var totalBefore = order.TotalAmount;
             var released = order.AcceptPartially(command.Lines.ToDictionary(l => l.ProductId, l => l.Quantity), time.GetLocalNow().DateTime);
             // a rendelés az idősávot továbbra is foglalja, csak a hiányzó mennyiség kerül vissza a készletbe
             await OrderSupport.ReleaseAsync(products, order, released, releaseSlot: false, ct);
-            await OrderSupport.AuditStatusAsync(audit, currentUser, "OrderPartiallyFulfilled", order, before, ct);
+            await OrderSupport.AuditStatusAsync(audit, currentUser, "OrderPartiallyFulfilled", order, before, ct, itemsBefore, totalBefore);
             await uow.SaveChangesAsync(ct);
             return OrderDto.From(order);
         }

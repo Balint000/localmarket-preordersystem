@@ -18,7 +18,7 @@ namespace localmarket_preordersystem.Application.Markets.UpdateMarket
             var market = await markets.GetByIdAsync(command.MarketId, ct)
                 ?? throw new NotFoundException($"Nem található piac: {command.MarketId}.");
 
-            var before = MarketDto.From(market);
+            var before = MarketAudit.Snapshot(market);
             market.UpdateDetails(command.Name, command.Address);
             market.SetOpeningDays(command.OpeningDays);
             market.UpdateLocation(command.Latitude, command.Longitude);
@@ -26,10 +26,11 @@ namespace localmarket_preordersystem.Application.Markets.UpdateMarket
             market.SetOpeningHours(command.OpensAt ?? market.OpensAt, command.ClosesAt ?? market.ClosesAt);
             if (command.IsActive) market.Activate(); else market.Deactivate();
 
-            var after = MarketDto.From(market);
-            await audit.RecordAsync(currentUser, "MarketUpdated", "Market", market.Id, before, after, ct);
+            // csak a ténylegesen módosult mezők kerülnek a naplóba (pl. "Zárás: 13:00 → 14:00")
+            await audit.RecordChangesAsync(currentUser, "MarketUpdated", "Market", market.Id,
+                AuditChanges.Between(before, MarketAudit.Snapshot(market)), ct);
             await uow.SaveChangesAsync(ct);
-            return after;
+            return MarketDto.From(market);
         }
     }
 }

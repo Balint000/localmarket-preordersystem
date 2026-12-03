@@ -6,7 +6,7 @@ using localmarket_preordersystem.Application.Common.Validation;
 namespace localmarket_preordersystem.Application.Users.ChangeMyPassword
 {
     /// <summary>Jelszócsere: a jelenlegi jelszó ellenőrzése után az új jelszó hash-ét tároljuk.</summary>
-    public sealed class ChangeMyPasswordHandler(IUserRepository users, IPasswordHasher hasher, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
+    public sealed class ChangeMyPasswordHandler(IUserRepository users, IPasswordHasher hasher, IAuditLogRepository audit, ICurrentUserService currentUser, IUnitOfWork unitOfWork)
     {
         public async Task HandleAsync(ChangeMyPasswordCommand command, CancellationToken ct = default)
         {
@@ -24,6 +24,8 @@ namespace localmarket_preordersystem.Application.Users.ChangeMyPassword
                 new ValidationBuilder().Add(nameof(command.CurrentPassword), "A jelenlegi jelszó hibás.").ThrowIfInvalid();
 
             user.ChangePasswordHash(hasher.Hash(command.NewPassword));
+            // a jelszó (és a hash) soha nem kerül a naplóba, csak a tény
+            await audit.RecordAsync(currentUser, "UserPasswordChanged", "User", user.Id, null, null, ct);
             await unitOfWork.SaveChangesAsync(ct);
         }
     }

@@ -8,7 +8,7 @@ using localmarket_preordersystem.Domain.ValueObject;
 namespace localmarket_preordersystem.Application.Markets.CreateMarket
 {
     /// <summary>Új piac felvétele. Csak piacvezető.</summary>
-    public sealed class CreateMarketHandler(IMarketRepository markets, IUnitOfWork uow, ICurrentUserService currentUser)
+    public sealed class CreateMarketHandler(IMarketRepository markets, IAuditLogRepository audit, IUnitOfWork uow, ICurrentUserService currentUser)
     {
         public async Task<MarketDto> HandleAsync(CreateMarketCommand command, CancellationToken ct = default)
         {
@@ -19,6 +19,8 @@ namespace localmarket_preordersystem.Application.Markets.CreateMarket
             market.UpdateLocation(command.Latitude, command.Longitude);
 
             await markets.AddAsync(market, ct);
+            await audit.RecordCreatedAsync(currentUser, "MarketCreated", "Market", () => market.Id,
+                MarketAudit.Snapshot(market), cancellationToken: ct);
             await uow.SaveChangesAsync(ct);
             return MarketDto.From(market);
         }

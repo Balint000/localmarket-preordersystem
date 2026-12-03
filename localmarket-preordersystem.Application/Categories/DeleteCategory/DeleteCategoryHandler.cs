@@ -25,7 +25,7 @@ namespace localmarket_preordersystem.Application.Categories.DeleteCategory
 
             var before = CategoryDto.From(category);
             categories.Remove(category);
-            await audit.RecordAsync(currentUser, "CategoryDeleted", "Category", before.Id, before, null, ct);
+            await audit.RecordAsync(currentUser, "CategoryDeleted", "Category", before.Id, new { before.Name, before.Description }, null, ct);
             await uow.SaveChangesAsync(ct);
         }
     }

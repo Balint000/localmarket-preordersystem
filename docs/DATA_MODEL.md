@@ -33,7 +33,7 @@ erDiagram
 | Cart, CartItem | több árusból álló kosár |
 | Order, OrderItem | rendelés és tételsorok, állapotgép |
 | Payment | fizetési mód és állapot |
-| Logs (AuditLog) | kritikus módosítások naplója |
+| Logs (AuditLog) | kritikus módosítások naplója: ki (`UserId`, null = automatikus folyamat), mit (`Action`, `EntityName`, `EntityId`), mikor, és mezőszinten mi változott (`OldValue` / `NewValue` jsonb, csak a módosult mezők) |
 
 ## Rendelés-állapotgép
 
@@ -54,4 +54,5 @@ erDiagram
 | Piac-elrendezés | `Markets.Layout` (jsonb): rács (`columns` × `rows` cella) és standok (`number`, `x`, `y`, `width`, `height`, `label`); a standok nem fedhetik egymást, a számuk piacon belül egyedi |
 | Fix stand | `Producers.StallNumber` (0 = nincs kiosztva): csak a piacvezető osztja ki, csak az elrendezésben létező standot, piaconként egy standon egy árus (cserével áthelyezhető); ha a stand megszűnik, a kiosztás törlődik |
 | Termék törlése | rendelési előzmény esetén archiválás (`Products.IsArchived`), különben fizikai törlés; a piacvezető az aktív rendeléseket indoklással lemondja |
+| Auditnapló | minden kritikus módosítás naplózott: rendelés minden állapotváltása (részleges elfogadásnál a tételek régi → új mennyiségével), termék létrehozása / adatai / képe / heti kínálata / törlése, árus regisztrációja / neve / jóváhagyása / standja, fiók regisztrációja / neve / telefonszáma / e-mail címe / jelszócseréje (érték nélkül) / letiltása, piac, elrendezés, kategória és idősáv létrehozása / módosítása / törlése. Változás nélküli mentés nem kerül a naplóba. Új entitásnál a bejegyzés az entitással egy tranzakcióban jön létre (az azonosítót a mentés tölti ki) |
 | Foglalás | csak aktív piacon, nyitvatartási napra, jóváhagyott árusnál (a meghirdetett idősávra is foglaláskor újra ellenőrizve) |

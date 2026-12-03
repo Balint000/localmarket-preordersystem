@@ -1,4 +1,3 @@
-﻿using Microsoft.Extensions.Logging;
 using localmarket_preordersystem.Application.Common.Exceptions;
 using localmarket_preordersystem.Application.Common.Extensions;
 using localmarket_preordersystem.Application.Common.Interfaces;
@@ -37,8 +36,7 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
         IAuditLogRepository audit,
         IUnitOfWork uow,
         ICurrentUserService currentUser,
-        TimeProvider time,
-        ILogger<PlaceOrderHandler> logger)
+        TimeProvider time)
     {
         public async Task<IReadOnlyList<OrderDto>> HandleAsync(PlaceOrderCommand command, CancellationToken ct = default)
         {
@@ -97,22 +95,14 @@ namespace localmarket_preordersystem.Application.Orders.PlaceOrder
             }
 
             foreach (var order in placed)
+            {
                 await orders.AddAsync(order, ct);
+                // a napló a rendeléssel együtt, egy tranzakcióban kerül mentésre (az azonosítót a mentés tölti ki)
+                await audit.RecordCreatedAsync(currentUser, "OrderPlaced", "Order", () => order.Id,
+                    OrderAudit.Placed(order, order.PickupSlot.Producer?.Name), cancellationToken: ct);
+            }
             cart.Clear();
             await uow.SaveChangesAsync(ct);
-
-            // naplózás a mentés után (az Id-k ekkor már megvannak)
-            try
-            {
-                foreach (var order in placed)
-                    await audit.RecordAsync(currentUser, "OrderPlaced", "Order", order.Id, null, new { order.Status, order.ProducerId, order.TotalAmount }, ct);
-                await uow.SaveChangesAsync(ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                // a rendelés már mentve van, az audit hibája nem buktathatja a kérést
-                logger.LogError(ex, "OrderPlaced audit mentése sikertelen: {Ids}", string.Join(",", placed.Select(o => o.Id)));
-            }
 
             return placed.Select(OrderDto.From).ToList();
         }

@@ -137,7 +137,7 @@ public class StallAssignmentHandlerTests
     {
         var (_, a, _) = Setup();
         a.AssignStall(1);
-        var handler = new UpdateMyProducerHandler(new FakeProducerRepository(a), new FakeUnitOfWork(), new FakeCurrentUser(5, Role.Producer, producerId: 10));
+        var handler = new UpdateMyProducerHandler(new FakeProducerRepository(a), new FakeAuditLog(), new FakeUnitOfWork(), new FakeCurrentUser(5, Role.Producer, producerId: 10));
 
         await Assert.ThrowsAsync<ForbiddenAccessException>(() => handler.HandleAsync(new UpdateMyProducerCommand("Alma Kft.", 2)));
         var dto = await handler.HandleAsync(new UpdateMyProducerCommand("Alma és Társa"));

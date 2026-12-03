@@ -14,6 +14,7 @@ namespace localmarket_preordersystem.Application.Products.CreateProduct
         IProductRepository products,
         IProducerRepository producers,
         ICategoryRepository categories,
+        IAuditLogRepository audit,
         IUnitOfWork uow,
         ICurrentUserService currentUser,
         TimeProvider time)
@@ -33,6 +34,7 @@ namespace localmarket_preordersystem.Application.Products.CreateProduct
 
             var product = Product.Create(producer, command.Name, command.Description ?? string.Empty, found, command.Allergies);
             await products.AddAsync(product, ct);
+            await audit.RecordCreatedAsync(currentUser, "ProductCreated", "Product", () => product.Id, ProductAudit.Snapshot(product), cancellationToken: ct);
             await uow.SaveChangesAsync(ct);
             return ProductDto.From(product, time.GetLocalNow().DateTime);
         }
