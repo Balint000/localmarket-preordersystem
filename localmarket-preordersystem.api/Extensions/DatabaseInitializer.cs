@@ -66,8 +66,11 @@ public static class DatabaseInitializer
 
         await db.SaveChangesAsync();
 
+        // Seed:Extend=true: a meglévő adatbázist nem törli, csak a hiányzó demóadatokat pótolja
         if (app.Environment.IsDevelopment())
-            await DemoDataSeeder.SeedAsync(db, hasher, ResolvePassword(cfg, "Seed:CustomerPassword", "Customer123!", app.Environment));
+            await DemoDataSeeder.SeedAsync(db, hasher,
+                ResolvePassword(cfg, "Seed:CustomerPassword", "Customer123!", app.Environment),
+                additive: cfg.GetValue<bool>("Seed:Extend"));
     }
 
     private static string ResolvePassword(IConfiguration cfg, string key, string devDefault, IHostEnvironment env)
