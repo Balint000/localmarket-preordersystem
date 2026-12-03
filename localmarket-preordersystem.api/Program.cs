@@ -92,6 +92,7 @@ else
 // Feltöltött termékképek kiszolgálása (a gyökérmappa az ImageStorage:RootPath-ból jön).
 var imageRoot = Path.GetFullPath(app.Services.GetRequiredService<IOptions<ImageStorageOptions>>().Value.RootPath);
 Directory.CreateDirectory(imageRoot);
+DemoImages.CopyMissing(imageRoot, app.Logger); // a SeedDemoData migráció termékeinek képei
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(imageRoot),

@@ -8,7 +8,16 @@ set -euo pipefail
 BASE="${1:-http://localhost:5205}"
 ADMIN_PASSWORD="${ADMIN_PASSWORD:-Admin123!}"
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+ADMIN=""; MARKET_ID=""; MARKET_ORIGINAL=""
+# Kilépéskor (hibánál is) visszaállítja a piac eredeti nyitvatartását, hogy egy félbeszakadt futás ne hagyja átírva
+cleanup() {
+  if [[ -n "$ADMIN" && -n "$MARKET_ORIGINAL" ]]; then
+    curl -sS -o /dev/null -X PUT "$BASE/api/markets/$MARKET_ID" -H 'Content-Type: application/json' \
+      -H "Authorization: Bearer $ADMIN" -d "$MARKET_ORIGINAL" || true
+  fi
+  rm -rf "$TMP"
+}
+trap cleanup EXIT
 SUFFIX="$(date +%s)$RANDOM"
 PASSWORD="Teszt1234!"
 STATUS=""; BODY=""
@@ -41,7 +50,9 @@ assert_eq() { if [[ "$1" != "$2" ]]; then echo "HIBA: $3 (várt: $2, kapott: $1)
 echo "== Egészség és alapadatok"
 req GET /health; expect 200 "health"
 req GET /api/markets; expect 200 "piacok listája"
-MARKET_ID="$(echo "$BODY" | jq -r '.[0].id')"
+# A teszt szombati piacnapra hirdet idősávot, ezért szombaton nyitva tartó piacot választ. (A lista név szerint
+# rendezett; a SeedDemoData migráció után a szerdai győri piac az első, azon a szombati idősáv 400-at adna.)
+MARKET_ID="$(echo "$BODY" | jq -r '[.[] | select(.openingDays | index("Saturday"))][0].id')"
 req GET /api/categories; expect 200 "kategóriák listája"
 CATEGORY_ID="$(echo "$BODY" | jq -r '.[0].id')"
 [[ "$MARKET_ID" != "null" && "$CATEGORY_ID" != "null" ]] || { echo "HIBA: nincs seedelt piac/kategória"; exit 1; }

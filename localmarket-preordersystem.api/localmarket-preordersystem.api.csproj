@@ -21,6 +21,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <!-- a SeedDemoData migráció termékképei: induláskor a képtárba másolódnak (Extensions/DemoImages) -->
+      <None Update="DemoData\images\*.webp" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\localmarket-preordersystem.Application\localmarket-preordersystem.Application.csproj" />
       <ProjectReference Include="..\localmarket-preordersystem.Infrastructure\localmarket-preordersystem.Infrastructure.csproj" />
     </ItemGroup>

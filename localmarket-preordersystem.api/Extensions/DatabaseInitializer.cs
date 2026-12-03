@@ -65,9 +65,7 @@ public static class DatabaseInitializer
         }
 
         await db.SaveChangesAsync();
-
-        if (app.Environment.IsDevelopment())
-            await DemoDataSeeder.SeedAsync(db, hasher, ResolvePassword(cfg, "Seed:CustomerPassword", "Customer123!", app.Environment));
+        // A bemutató adatokat a 20261203150000_SeedDemoData migráció tölti be (a MigrateAsync-kel együtt fut).
     }
 
     private static string ResolvePassword(IConfiguration cfg, string key, string devDefault, IHostEnvironment env)
